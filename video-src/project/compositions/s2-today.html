@@ -1,0 +1,67 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+  .lbl{position:absolute;left:120px;top:52px;font-size:22px;font-weight:600;color:var(--gold);letter-spacing:.01em}
+  .lbl b{display:inline-block;margin-right:12px;color:var(--ink)}
+  .s2-panel{position:absolute;left:230px;top:104px;width:1460px;height:780px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+  .s2-title{position:absolute;left:44px;top:30px;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+  .s2-sub{position:absolute;left:46px;top:94px;font-size:22px;color:var(--soft)}
+  .s2-card{position:absolute;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:22px 26px}
+  .s2-card .n{font-size:58px;font-weight:700;line-height:64px;letter-spacing:-0.02em}
+  .s2-card .l{margin-top:4px;font-size:22px;color:var(--soft)}
+  .s2-card.m .n{font-size:46px;line-height:54px}
+  .s2-red{color:var(--red)}
+  .s2-amber{color:#9A5A00}
+  .s2-h{position:absolute;left:44px;top:496px;font-size:30px;font-weight:700}
+  .s2-row{position:absolute;left:44px;width:1372px;height:92px;border:1.5px solid var(--rule);border-radius:12px;display:flex;align-items:center;padding:0 24px;gap:20px;background:var(--paper)}
+  .s2-av{width:52px;height:52px;border-radius:50%;flex:none}
+  .s2-row .who{font-size:28px;font-weight:600}
+  .s2-row .meta{font-size:22px;color:var(--soft);margin-top:2px}
+  .s2-row .meta b{color:var(--red);font-weight:600}
+  .s2-btns{margin-left:auto;display:flex;gap:12px}
+  .s2-btn{height:50px;padding:0 22px;border:1.5px solid var(--field);border-radius:10px;font-size:22px;font-weight:600;display:flex;align-items:center;color:var(--ink)}
+  .s2-ring{position:absolute;border:3px solid var(--gold);border-radius:16px;pointer-events:none}
+  .s2-tag{position:absolute;font-size:22px;font-weight:600;color:var(--gold);white-space:nowrap}
+</style>
+<div id="root" data-composition-id="s2-today" data-width="1920" data-height="1080">
+  <div class="lbl"><b>01</b>Today</div>
+  <div id="s2-panel" class="s2-panel">
+    <div class="s2-title">Today</div><div class="s2-sub">Demo Fitness Club</div>
+    <div class="s2-card c1" style="left:44px;top:150px;width:327px;height:136px"><div class="n s2-red"><span id="s2-n1">0</span></div><div class="l">Overdue fees</div></div>
+    <div class="s2-card c2" style="left:395px;top:150px;width:327px;height:136px"><div class="n s2-amber"><span id="s2-n2">0</span></div><div class="l">Due in 3 days</div></div>
+    <div class="s2-card c3" style="left:746px;top:150px;width:327px;height:136px"><div class="n"><span id="s2-n3">0</span></div><div class="l">Birthdays this week</div></div>
+    <div class="s2-card c4" style="left:1097px;top:150px;width:327px;height:136px"><div class="n s2-amber"><span id="s2-n4">0</span></div><div class="l">Trials not followed up</div></div>
+    <div class="s2-card m c5" style="left:44px;top:310px;width:448px;height:120px"><div class="l" style="margin:0 0 2px">Collected this month</div><div class="n"><span id="s2-n5">&#8377;0</span></div></div>
+    <div class="s2-card m c6" style="left:516px;top:310px;width:448px;height:120px"><div class="l" style="margin:0 0 2px">Active members</div><div class="n"><span id="s2-n6">0</span></div></div>
+    <div class="s2-card m c7" style="left:988px;top:310px;width:436px;height:120px"><div class="l" style="margin:0 0 2px">Joined this month</div><div class="n"><span>0</span></div></div>
+    <div class="s2-h" id="s2-h">Chase these first</div>
+    <div class="s2-row r1" style="top:550px"><div class="s2-av" style="background:#7FA6D8"></div><div><div class="who">Rahul Kulkarni</div><div class="meta">DF-1008 &middot; <b>Overdue 35 days</b> &middot; last paid &#8377;12,000</div></div><div class="s2-btns"><div class="s2-btn">Call</div><div class="s2-btn">WhatsApp</div><div class="s2-btn">Record payment</div></div></div>
+    <div class="s2-row r2" style="top:660px"><div class="s2-av" style="background:#9BC9A6"></div><div><div class="who">Ishaan Jadhav</div><div class="meta">DF-1007 &middot; <b>Overdue 31 days</b> &middot; last paid &#8377;1,500</div></div><div class="s2-btns"><div class="s2-btn">Call</div><div class="s2-btn">WhatsApp</div><div class="s2-btn">Record payment</div></div></div>
+  </div>
+  <div id="s2-ring1" class="s2-ring" style="left:267px;top:247px;width:341px;height:150px"></div>
+  <div id="s2-ring2" class="s2-ring" style="left:267px;top:407px;width:462px;height:134px"></div>
+  <div id="s2-ring3" class="s2-ring" style="left:267px;top:643px;width:1386px;height:222px"></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out';
+  tl.fromTo('#s2-panel', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 0.3);
+  tl.fromTo('#s2-panel .s2-card', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07, ease: E }, 0.9);
+  const g = (id) => document.getElementById(id);
+  const n = [g('s2-n1'), g('s2-n2'), g('s2-n3'), g('s2-n4'), g('s2-n5'), g('s2-n6')];
+  FX.drive(tl, 10, (t) => {
+    const p = FX.p(t, 1.3, 1.4);
+    n[0].textContent = Math.round(12 * p); n[1].textContent = Math.round(2 * p); n[2].textContent = Math.round(1 * p); n[3].textContent = Math.round(1 * p);
+    n[4].textContent = FX.inr(302700 * FX.p(t, 1.6, 1.6)); n[5].textContent = Math.round(47 * FX.p(t, 1.6, 1.4));
+  });
+  // outlines name what the caption says: overdue fees, then money collected, then the members to chase
+  tl.fromTo('#s2-ring1', { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 3.2);
+  tl.to('#s2-ring1', { opacity: 0, duration: 0.3 }, 5.0);
+  tl.fromTo('#s2-ring2', { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 5.2);
+  tl.to('#s2-ring2', { opacity: 0, duration: 0.3 }, 7.0);
+  tl.fromTo('#s2-h, #s2-panel .s2-row', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: E }, 5.6);
+  tl.fromTo('#s2-ring3', { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 7.6);
+  tl.to(['#s2-panel', '#s2-ring3', '#root .lbl'], { opacity: 0, y: -30, duration: 0.4, ease: 'power3.in' }, 9.5);
+  window.__timelines['s2-today'] = tl;
+</script>
+</template>

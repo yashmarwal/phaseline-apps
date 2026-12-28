@@ -1,0 +1,72 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden}
+  .s1-ground{position:absolute;inset:0;background:var(--ink)}
+  .s1-h{position:absolute;left:160px;top:250px;width:1600px;font-size:84px;line-height:96px;font-weight:700;letter-spacing:-0.028em;color:#fff;white-space:nowrap}
+  .s1-h span{display:inline-block;margin-right:0.24em}
+  .s1-h em{font-style:normal;color:var(--gold-lt)}
+  .s1-cal{position:absolute;left:160px;top:470px;width:1600px;height:200px}
+  .s1-day{position:absolute;top:44px;width:96px;height:96px;border-radius:10px;border:1.5px solid rgba(255,255,255,.24);font-size:30px;font-weight:600;color:#D5DCEA;display:flex;align-items:center;justify-content:center}
+  .s1-late{position:absolute;top:44px;height:96px;border-radius:10px;background:rgba(212,182,122,.18);border:1.5px solid var(--gold-lt);transform-origin:0 50%}
+  .s1-due{position:absolute;top:0;font-size:20px;font-weight:600;color:#fff;letter-spacing:.01em}
+  .s1-mon{position:absolute;top:160px;font-size:20px;font-weight:600;color:#9AA6BA}
+  .s1-count{position:absolute;right:0;top:44px;height:96px;display:flex;align-items:center;font-size:44px;font-weight:700;color:var(--gold-lt)}
+  .s1-lock{position:absolute;left:160px;top:300px;width:1600px}
+  .s1-lock .row{display:flex;align-items:center;gap:36px}
+  .s1-lock .m{width:240px;height:136px}
+  .s1-lock .w{height:78px;width:auto;margin-top:8px}
+  .s1-lock p{margin-top:56px;font-size:40px;line-height:54px;font-weight:600;color:#D5DCEA;max-width:1300px;letter-spacing:-0.01em}
+  .s1-flood{position:absolute;inset:0;background:var(--cream)}
+</style>
+<div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080">
+  <div class="s1-ground"></div>
+
+  <h1 id="s1-h1" class="s1-h"><span>Fees</span><span>that</span><span>slip</span><span>past</span><span>the</span><span><em>due</em></span><span><em>date.</em></span></h1>
+  <div id="s1-cal" class="s1-cal">
+    <div class="s1-due" style="left:330px">Due date</div>
+    <div class="s1-day" style="left:0">2</div>
+    <div class="s1-day" style="left:110px">3</div>
+    <div class="s1-day" style="left:220px">4</div>
+    <div class="s1-day" style="left:330px;border-color:#fff;color:#fff">5</div>
+    <div id="s1-late" class="s1-late" style="left:440px;width:756px"></div>
+    <div class="s1-day" style="left:440px">6</div>
+    <div class="s1-day" style="left:550px">7</div>
+    <div class="s1-day" style="left:660px">8</div>
+    <div class="s1-day" style="left:770px">9</div>
+    <div class="s1-day" style="left:880px">10</div>
+    <div class="s1-day" style="left:990px">11</div>
+    <div class="s1-day" style="left:1100px">12</div>
+    <div class="s1-mon" style="left:0">March</div>
+    <div class="s1-count"><span id="s1-n">0</span>&nbsp;days overdue</div>
+  </div>
+
+  <div id="s1-lock" class="s1-lock">
+    <div class="row">
+      <img id="s1-mono" class="m" src="assets/brand/so-mono-white.svg" alt="">
+      <img id="s1-word" class="w" src="assets/brand/so-word-white.svg" alt="">
+    </div>
+    <p id="s1-line">Gym management for the owner and the front desk.</p>
+  </div>
+
+  <div id="s1-flood" class="s1-flood"></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out';
+  tl.fromTo('#s1-h1 span', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.26, stagger: 0.08, ease: 'power3.out' }, 0.4);
+  tl.fromTo('#s1-cal .s1-day, #s1-cal .s1-mon, #s1-cal .s1-due', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.03, ease: E }, 1.1);
+  // one overdue day at a time: the fill and the count move together
+  const n = document.getElementById('s1-n');
+  tl.fromTo('#s1-late', { scaleX: 0 }, { scaleX: 1, duration: 1.7, ease: 'steps(7)' }, 2.0);
+  tl.fromTo('#s1-cal .s1-count', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.0);
+  FX.drive(tl, 9, (t) => { n.textContent = String(Math.floor(7 * FX.p(t, 2.0, 1.7, (p) => p) + 1e-9)); });
+  tl.to(['#s1-h1', '#s1-cal'], { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.32, ease: 'power3.in' }, 4.3);
+
+  // the answer: the product
+  tl.fromTo('#s1-mono', { opacity: 0, scale: 0.92, transformOrigin: '0 50%' }, { opacity: 1, scale: 1, duration: 0.9, ease: E }, 4.8);
+  tl.fromTo('#s1-word', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.4, ease: 'power3.out' }, 5.1);
+  tl.fromTo('#s1-line', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: E }, 5.5);
+  tl.fromTo('#s1-flood', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' }, 8.4);
+  window.__timelines['s1-hook'] = tl;
+</script>
+</template>

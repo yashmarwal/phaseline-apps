@@ -1,0 +1,113 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+  .lbl{position:absolute;left:120px;top:52px;font-size:22px;font-weight:600;color:var(--gold)}
+  .lbl b{display:inline-block;margin-right:12px;color:var(--ink)}
+  .s3-panel{position:absolute;left:120px;top:104px;width:1080px;height:780px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+  .s3-title{position:absolute;left:36px;top:26px;font-size:48px;font-weight:700;letter-spacing:-0.02em}
+  .s3-cnt{position:absolute;right:36px;top:38px;font-size:24px;font-weight:600;color:var(--soft)}
+  .s3-cnt b{color:var(--red);font-size:30px}
+  .s3-row{position:absolute;left:36px;width:1008px;height:150px;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper)}
+  .s3-av{position:absolute;left:24px;top:49px;width:52px;height:52px;border-radius:50%}
+  .s3-who{position:absolute;left:100px;top:22px;font-size:28px;font-weight:600}
+  .s3-meta{position:absolute;left:100px;top:66px;line-height:34px;font-size:22px;color:var(--soft);white-space:nowrap}
+  .s3-meta b{color:var(--red);font-weight:600}
+  .s3-b{position:absolute;top:50px;height:50px;border:1.5px solid var(--field);border-radius:10px;font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center;background:var(--paper)}
+  .s3-b.call{right:428px;width:100px}.s3-b.wa{right:256px;width:160px}.s3-b.rec{right:24px;width:220px}
+  .s3-msg{position:absolute;left:1250px;top:104px;width:550px;height:780px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);overflow:hidden}
+  .s3-msg h3{position:absolute;left:32px;top:26px;font-size:24px;font-weight:600;color:var(--soft)}
+  .s3-bub{position:absolute;left:28px;top:80px;width:494px;padding:22px 24px;background:var(--app-tint);border-radius:14px;font-size:22px;line-height:31px;color:#22301A}
+  .s3-bub div{min-height:15px}
+  .s3-send{position:absolute;left:32px;bottom:28px;font-size:22px;font-weight:600;color:var(--gold)}
+  .s3-scrim{position:absolute;inset:0;background:rgba(31,42,58,.42)}
+  .s3-modal{position:absolute;left:560px;top:130px;width:800px;height:700px;background:var(--paper);border-radius:16px;border:1px solid var(--rule)}
+  .s3-modal .t{position:absolute;left:42px;top:30px;font-size:36px;font-weight:700;letter-spacing:-0.01em}
+  .s3-modal .s{position:absolute;left:42px;top:80px;font-size:22px;color:var(--soft)}
+  .s3-modal .k{position:absolute;left:42px;font-size:22px;font-weight:600;color:var(--soft)}
+  .s3-f{position:absolute;left:42px;width:716px;height:56px;border:1.5px solid var(--field);border-radius:10px;padding:0 20px;display:flex;align-items:center;font-size:26px;font-weight:600}
+  .s3-o{position:absolute;height:56px;border:1.5px solid var(--field);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:600}
+  .s3-o.on{border-color:var(--app);border-width:3px;background:var(--app-tint)}
+  .s3-save{position:absolute;left:42px;top:605px;width:716px;height:64px;border-radius:10px;background:var(--app);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  #s3-due{border-color:var(--gold);}
+  .s3-cur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ink);border:4px solid #fff}
+  .s3-pulse{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid var(--gold)}
+</style>
+<div id="root" data-composition-id="s3-chase" data-width="1920" data-height="1080">
+  <div class="lbl"><b>02</b>Follow-up</div>
+  <div id="s3-panel" class="s3-panel">
+    <div class="s3-title">Alerts</div><div class="s3-cnt">Fees overdue <b id="s3-c">12</b></div>
+    <div id="s3-r1" class="s3-row" style="top:140px"><div class="s3-av" style="background:#7FA6D8"></div><div class="s3-who">Rahul Kulkarni</div><div class="s3-meta">DF-1008 &middot; <b>Overdue 35 days</b><br>Last paid &#8377;12,000</div><div class="s3-b call">Call</div><div class="s3-b wa">WhatsApp</div><div class="s3-b rec">Record payment</div></div>
+    <div id="s3-r2" class="s3-row" style="top:306px"><div class="s3-av" style="background:#9BC9A6"></div><div class="s3-who">Ishaan Jadhav</div><div class="s3-meta">DF-1007 &middot; <b>Overdue 31 days</b><br>Last paid &#8377;1,500</div><div class="s3-b call">Call</div><div class="s3-b wa">WhatsApp</div><div class="s3-b rec">Record payment</div></div>
+    <div id="s3-r3" class="s3-row" style="top:472px"><div class="s3-av" style="background:#C9A9D8"></div><div class="s3-who">Arjun Mehta</div><div class="s3-meta">DF-1015 &middot; <b>Overdue 28 days</b><br>Last paid &#8377;1,500</div><div class="s3-b call">Call</div><div class="s3-b wa">WhatsApp</div><div class="s3-b rec">Record payment</div></div>
+  </div>
+
+  <div id="s3-msg" class="s3-msg">
+    <h3>WhatsApp opens with this message</h3>
+    <div class="s3-bub">
+      <div class="ln">Hello Rahul,</div><div class="ln"></div>
+      <div class="ln">This is a reminder from Demo Fitness Club.</div>
+      <div class="ln">Your membership fee is overdue.</div><div class="ln"></div>
+      <div class="ln">Member no: DF-1008</div><div class="ln">Plan: Annual</div><div class="ln">Amount: &#8377;12,000</div>
+      <div class="ln">Was due on: 22 Nov 2026 (35 days ago)</div><div class="ln"></div>
+      <div class="ln">Please pay at the front desk. If you have already paid, please ignore this message.</div>
+    </div>
+    <div class="s3-send">You press send. The app sends nothing itself.</div>
+  </div>
+
+  <div id="s3-scrim" class="s3-scrim" data-layout-allow-overlap></div>
+  <div id="s3-modal" class="s3-modal" data-layout-allow-overlap>
+    <div class="t">Record payment</div><div class="s">Rahul Kulkarni</div>
+    <div class="k" style="top:132px">Amount received (&#8377;)</div><div class="s3-f" style="top:168px">12000</div>
+    <div class="k" style="top:252px">Covers</div>
+    <div class="s3-o" style="left:42px;top:288px;width:170px">Monthly</div><div class="s3-o" style="left:224px;top:288px;width:170px">Quarterly</div><div class="s3-o" style="left:406px;top:288px;width:170px">Half-Yearly</div><div id="s3-annual" class="s3-o on" style="left:588px;top:288px;width:170px">Annual</div>
+    <div class="k" style="top:368px">Paid by</div>
+    <div id="s3-upi" class="s3-o on" style="left:42px;top:404px;width:228px">UPI</div><div class="s3-o" style="left:286px;top:404px;width:228px">Cash</div><div class="s3-o" style="left:530px;top:404px;width:228px">Other</div>
+    <div class="k" style="top:484px">Next due date</div><div id="s3-due" class="s3-f" style="top:520px">22 Nov 2027</div>
+    <div class="s3-save" style="top:610px">Save payment</div>
+  </div>
+
+  <div id="s3-pulse" class="s3-pulse" data-layout-allow-overlap></div>
+  <div id="s3-cur" class="s3-cur" data-layout-allow-overlap data-layout-allow-occlusion></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out', IO = 'power2.inOut';
+  tl.fromTo('#s3-panel', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 0.3);
+  tl.fromTo('#s3-panel .s3-row', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: E }, 0.8);
+  gsap.set(['#s3-msg', '#s3-scrim', '#s3-modal', '#s3-pulse', '#s3-cur'], { opacity: 0 });
+  gsap.set('#s3-due', { opacity: 0 });
+  gsap.set('#s3-cur', { x: 760, y: 700 }); gsap.set('#s3-pulse', { x: 892, y: 334 });
+  // cursor: in, to WhatsApp, click
+  tl.to('#s3-cur', { opacity: 1, duration: 0.25 }, 1.8);
+  tl.to('#s3-cur', { x: 892, y: 334, duration: 0.8, ease: IO }, 1.9);
+  const click = (at, x, y) => {
+    tl.set('#s3-pulse', { x, y }, at);
+    tl.fromTo('#s3-pulse', { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 2.4, duration: 0.5, ease: 'power2.out', immediateRender: false }, at);
+    tl.fromTo('#s3-cur', { scale: 1 }, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, at);
+  };
+  click(2.8, 892, 334);
+  // the written message
+  tl.fromTo('#s3-msg', { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.8, ease: E }, 3.0);
+  tl.fromTo('#s3-msg .ln', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.16, ease: E }, 3.5);
+  tl.fromTo('#s3-msg .s3-send', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5.5);
+  tl.to('#s3-msg', { opacity: 0, x: 40, duration: 0.35, ease: 'power3.in' }, 6.3);
+  // to Record payment, click, the form opens
+  tl.to('#s3-cur', { x: 1126, y: 334, duration: 0.7, ease: IO }, 6.5);
+  click(7.3, 1126, 334);
+  tl.to('#s3-scrim', { opacity: 1, duration: 0.3 }, 7.5);
+  tl.fromTo('#s3-modal', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 7.5);
+  tl.fromTo('#s3-due', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 8.4);
+  tl.to('#s3-cur', { x: 1240, y: 770, duration: 0.8, ease: IO }, 8.6);
+  click(9.5, 1240, 770);
+  tl.to(['#s3-modal', '#s3-scrim'], { opacity: 0, duration: 0.35, ease: 'power2.in' }, 9.8);
+  tl.to('#s3-cur', { opacity: 0, duration: 0.25 }, 9.8);
+  // the row clears and the count drops
+  tl.to('#s3-r1', { opacity: 0, x: 60, duration: 0.4, ease: 'power3.in' }, 10.0);
+  tl.to(['#s3-r2', '#s3-r3'], { y: -166, duration: 0.7, ease: 'power3.inOut' }, 10.3);
+  const c = document.getElementById('s3-c');
+  FX.drive(tl, 12, (t) => { c.textContent = t >= 10.4 ? '11' : '12'; });
+  tl.fromTo('#s3-c', { scale: 1.3, transformOrigin: '50% 60%' }, { scale: 1, duration: 0.5, ease: E }, 10.4);
+  tl.to(['#s3-panel', '#root .lbl'], { opacity: 0, y: -30, duration: 0.4, ease: 'power3.in' }, 11.5);
+  window.__timelines['s3-chase'] = tl;
+</script>
+</template>

@@ -1,0 +1,49 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+  .lbl{position:absolute;left:120px;top:52px;font-size:22px;font-weight:600;color:var(--gold)}
+  .lbl b{display:inline-block;margin-right:12px;color:var(--ink)}
+  .pn{position:absolute;left:230px;top:104px;width:1460px;height:780px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+  .s6-ic{position:absolute;left:44px;top:40px;width:84px;height:84px;border-radius:20px;background:var(--app-tint);display:flex;align-items:center;justify-content:center}
+  .s6-ic svg{width:48px;height:48px;color:var(--app)}
+  .s6-t{position:absolute;left:150px;top:38px;font-size:54px;font-weight:700;letter-spacing:-0.02em}
+  .s6-s{position:absolute;left:150px;top:108px;width:1100px;font-size:26px;line-height:36px;color:var(--soft)}
+  .s6-k{position:absolute;left:44px;top:236px;font-size:26px;font-weight:600;color:var(--soft)}
+  .s6-card{position:absolute;top:290px;width:672px;height:196px;border:1.5px solid var(--rule);border-radius:14px;padding:26px 30px;background:var(--paper)}
+  .s6-card b{display:block;font-size:34px;line-height:42px;font-weight:600}
+  .s6-card span{position:absolute;left:30px;bottom:24px;font-size:22px;color:var(--soft)}
+  .s6-bub{position:absolute;right:44px;top:240px;max-width:760px;padding:22px 30px;border-radius:18px 18px 4px 18px;background:var(--ink);color:#fff;font-size:30px;font-weight:600}
+  .s6-in{position:absolute;left:44px;top:650px;width:1372px;height:82px;border:1.5px solid var(--field);border-radius:14px;display:flex;align-items:center;padding:0 24px;font-size:28px;color:var(--soft)}
+  .s6-in .q{color:var(--ink);font-weight:600}
+  .s6-go{position:absolute;right:12px;top:11px;width:58px;height:58px;border-radius:12px;background:var(--app);display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px;font-weight:700}
+  .s6-ring{position:absolute;left:263px;top:480px;width:1400px;height:60px}
+  .s6-note{position:absolute;left:44px;top:560px;font-size:26px;font-weight:600;color:var(--gold)}
+</style>
+<div id="root" data-composition-id="s6-ask" data-width="1920" data-height="1080">
+  <div class="lbl"><b>05</b>Spotter AI</div>
+  <div id="s6-pn" class="pn">
+    <div class="s6-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"/></svg></div>
+    <div class="s6-t">Spotter AI</div>
+    <div class="s6-s">Ask about your members, fees and money. It answers only from your gym's own data, and it never changes anything.</div>
+    <div id="s6-k" class="s6-k">Start with one of these</div>
+    <div id="s6-c1" class="s6-card" style="left:44px"><b>Who should I call first about fees?</b><span>12 overdue</span></div>
+    <div id="s6-c2" class="s6-card" style="left:744px"><b>How did this month compare with last month?</b><span>&#8377;3,02,700 collected so far</span></div>
+    <div id="s6-bub" class="s6-bub">Who should I call first about fees?</div>
+    <div class="s6-in"><span id="s6-ph">Ask about members, fees or money</span><span class="q" id="s6-q"></span><div id="s6-go" class="s6-go">&#8593;</div></div>
+  </div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out', Q = 'Who should I call first about fees?';
+  gsap.set('#s6-bub', { opacity: 0 });
+  tl.fromTo('#s6-pn', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 0.3);
+  tl.fromTo(['#s6-k', '#s6-c1', '#s6-c2'], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: E }, 1.0);
+  const ph = document.getElementById('s6-ph'), q = document.getElementById('s6-q');
+  FX.drive(tl, 7, (t) => { const s = t >= 4.7 ? '' : FX.typed(t, Q, 2.4, 22); q.textContent = s; ph.style.display = (s || t >= 4.7) ? 'none' : ''; if (t >= 4.7) ph.style.display = ''; });
+  tl.fromTo('#s6-go', { scale: 1 }, { scale: 1.2, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.inOut' }, 4.3);
+  tl.to(['#s6-c1', '#s6-c2', '#s6-k'], { opacity: 0, duration: 0.4, ease: 'power2.in' }, 4.6);
+  tl.fromTo('#s6-bub', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 4.8);
+  tl.to(['#s6-pn', '#root .lbl'], { opacity: 0, y: -30, duration: 0.4, ease: 'power3.in' }, 6.5);
+  window.__timelines['s6-ask'] = tl;
+</script>
+</template>

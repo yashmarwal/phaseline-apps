@@ -1,0 +1,86 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+  .lbl{position:absolute;left:120px;top:52px;font-size:22px;font-weight:600;color:var(--gold)}
+  .lbl b{display:inline-block;margin-right:12px;color:var(--ink)}
+  .pn{position:absolute;left:230px;top:104px;width:1460px;height:780px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+  .pt{position:absolute;left:44px;top:30px;font-size:52px;font-weight:700;letter-spacing:-0.02em}
+  .s5-search{position:absolute;left:44px;top:128px;width:1372px;height:62px;border:1.5px solid var(--field);border-radius:12px;padding:0 22px;display:flex;align-items:center;font-size:26px;color:var(--soft)}
+  .s5-search span.q{color:var(--ink);font-weight:600}
+  .s5-chips{position:absolute;left:44px;top:208px;display:flex;gap:12px}
+  .s5-chip{height:46px;padding:0 24px;border:1.5px solid var(--field);border-radius:10px;font-size:22px;font-weight:600;display:flex;align-items:center}
+  .s5-chip.on{background:var(--app);border-color:var(--app);color:#fff}
+  .s5-row{position:absolute;left:44px;width:1372px;height:94px;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper)}
+  .s5-av{position:absolute;left:22px;top:21px;width:52px;height:52px;border-radius:50%}
+  .s5-who{position:absolute;left:98px;top:14px;font-size:28px;font-weight:600}
+  .s5-meta{position:absolute;left:98px;top:52px;font-size:21px;color:var(--soft)}
+  .s5-tag{position:absolute;right:24px;top:26px;height:42px;padding:0 18px;border-radius:8px;font-size:22px;font-weight:600;display:flex;align-items:center;border:1.5px solid}
+  .ok{color:var(--green);background:var(--green-tint);border-color:#A9D3AC}.bad{color:var(--red);background:var(--red-tint);border-color:#EBB3A5}
+  .s5-ring{position:absolute;left:1366px;top:370px;width:280px;height:436px;border:3px solid var(--gold);border-radius:12px}
+  .s5-card{position:absolute;top:140px;height:136px;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:22px 26px}
+  .s5-card .l{font-size:22px;color:var(--soft)}.s5-card .n{margin-top:6px;font-size:54px;font-weight:700;letter-spacing:-0.02em;line-height:60px}
+  .s5-chart{position:absolute;left:44px;top:304px;width:1372px;height:440px;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px}
+  .s5-chart h3{position:absolute;left:26px;top:20px;font-size:26px;font-weight:600}
+  .s5-base{position:absolute;left:26px;top:356px;width:1320px;height:2px;background:var(--field)}
+  .s5-bar{position:absolute;bottom:84px;width:58px;background:var(--app);border-radius:6px 6px 0 0;transform-origin:50% 100%}
+  .s5-m{position:absolute;top:372px;width:108px;text-align:center;font-size:22px;color:var(--soft)}
+</style>
+<div id="root" data-composition-id="s5-books" data-width="1920" data-height="1080">
+  <div class="lbl"><b>04</b>Members and money</div>
+
+  <div id="s5-mem" class="pn">
+    <div class="pt">Members</div>
+    <div class="s5-search"><span id="s5-ph">Search by name, number or phone</span><span class="q" id="s5-q"></span></div>
+    <div class="s5-chips"><div class="s5-chip on">All</div><div class="s5-chip">Fee due</div><div class="s5-chip">Unpaid</div><div class="s5-chip">Due soon</div><div class="s5-chip">New this month</div></div>
+    <div id="s5-r1" class="s5-row" style="top:278px"><div class="s5-av" style="background:#B77A9B"></div><div class="s5-who">Aarav Iyer</div><div class="s5-meta">DF-1026 &middot; 9800003425</div><div class="s5-tag ok">Paid till 13 Mar 2027</div></div>
+    <div id="s5-r2" class="s5-row" style="top:386px"><div class="s5-av" style="background:#2F5C7A"></div><div class="s5-who">Aarav Sharma</div><div class="s5-meta">DF-1001 &middot; 9800000000</div><div class="s5-tag bad">Overdue 7 days</div></div>
+    <div id="s5-r3" class="s5-row" style="top:494px"><div class="s5-av" style="background:#8FD1A0"></div><div class="s5-who">Aditya More</div><div class="s5-meta">DF-1003 &middot; 9800000274</div><div class="s5-tag bad">Overdue 15 days</div></div>
+    <div id="s5-r4" class="s5-row" style="top:602px"><div class="s5-av" style="background:#6E5AC8"></div><div class="s5-who">Aditya Nair</div><div class="s5-meta">DF-1028 &middot; 9800003699</div><div class="s5-tag ok">Paid till 29 Jan 2027</div></div>
+    <div id="s5-r5" class="s5-row" style="top:710px;height:60px"><div class="s5-who" style="top:12px;left:98px">Amit Mehta</div><div class="s5-tag ok" style="top:9px">Paid till 26 Feb 2027</div></div>
+  </div>
+  <div id="s5-ring" class="s5-ring"></div>
+
+  <div id="s5-pay" class="pn">
+    <div class="pt">Payments</div>
+    <div class="s5-card" style="left:44px;width:448px"><div class="l">Collected this month</div><div class="n"><span id="s5-a">&#8377;0</span></div></div>
+    <div class="s5-card" style="left:516px;width:448px"><div class="l">Last 12 months</div><div class="n"><span id="s5-b">&#8377;0</span></div></div>
+    <div class="s5-chart"><h3>Money collected each month</h3><div class="s5-base"></div>
+      <div id="s5-bars"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out';
+  // the chart: twelve months, drawn from the page's own markup
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], h = [0,0,0,0,0,23,0,0,10,5,4,100];
+  const bars = document.getElementById('s5-bars');
+  months.forEach((m, i) => {
+    const x = 26 + i * 108 + 25;
+    bars.insertAdjacentHTML('beforeend', '<div class="s5-m" style="left:' + (26 + i * 108) + 'px">' + m + '</div>' + (h[i] ? '<div class="s5-bar" style="left:' + x + 'px;height:' + Math.round(h[i] * 2.4) + 'px"></div>' : ''));
+  });
+  gsap.set('#s5-pay', { opacity: 0 });
+
+  // members
+  tl.fromTo('#s5-mem', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 0.3);
+  tl.fromTo('#s5-mem .s5-row', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: E }, 0.8);
+  tl.fromTo('#s5-ring', { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 1.6);
+  tl.to('#s5-ring', { opacity: 0, duration: 0.3 }, 3.0);
+  // search "Adi": the others step aside, the two matches move up
+  const ph = document.getElementById('s5-ph'), q = document.getElementById('s5-q');
+  FX.drive(tl, 10, (t) => { const s = FX.typed(t, 'Adi', 3.2, 6); q.textContent = s; ph.style.display = s ? 'none' : ''; });
+  tl.to(['#s5-r1', '#s5-r2', '#s5-r5'], { opacity: 0, duration: 0.3 }, 4.0);
+  tl.to('#s5-r3', { y: -216, duration: 0.6, ease: 'power3.inOut' }, 4.2);
+  tl.to('#s5-r4', { y: -216, duration: 0.6, ease: 'power3.inOut' }, 4.2);
+  tl.to('#s5-mem', { opacity: 0, y: -30, duration: 0.4, ease: 'power3.in' }, 5.1);
+
+  // payments
+  tl.fromTo('#s5-pay', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 5.5);
+  tl.fromTo('#s5-pay .s5-card', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: E }, 6.0);
+  tl.fromTo('#s5-bars .s5-bar', { scaleY: 0 }, { scaleY: 1, duration: 0.9, stagger: 0.08, ease: E }, 6.6);
+  const a = document.getElementById('s5-a'), b = document.getElementById('s5-b');
+  FX.drive(tl, 10, (t) => { a.textContent = FX.inr(302700 * FX.p(t, 6.2, 1.4)); b.textContent = FX.inr(430300 * FX.p(t, 6.2, 1.4)); });
+  tl.to(['#s5-pay', '#root .lbl'], { opacity: 0, y: -30, duration: 0.4, ease: 'power3.in' }, 9.5);
+  window.__timelines['s5-books'] = tl;
+</script>
+</template>

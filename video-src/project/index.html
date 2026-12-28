@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Spotter OS product film</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face{font-family:Inter;font-weight:400;src:url(assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:Inter;font-weight:600;src:url(assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
+  @font-face{font-family:Inter;font-weight:700;src:url(assets/fonts/inter-latin-700-normal.woff2) format('woff2')}
+  /* Phaseline's own colours; the drawn app screens use the app's own green and red */
+  :root{--ink:#1F2A3A;--ink-950:#161E2B;--ink-800:#3A485E;--gold:#7A5C26;--gold-lt:#D4B67A;--gold-tint:#F3EAD3;
+    --cream:#FAF6EC;--paper:#FFFFFF;--rule:#E4DCC9;--field:#D6CDB6;--body:#2B2F36;--soft:#5C6068;--on-ink:#C9D0DB;
+    --app:#5F8A14;--app-tint:#E9F1D8;--red:#B4310F;--red-tint:#FBE9E4;--green:#2E7D32;--green-tint:#E4F2E5}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--cream);font-family:Inter,'Segoe UI',sans-serif;color:var(--ink);
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  #root{position:relative;width:100%;height:100%;overflow:hidden}
+</style>
+<script>
+  // Helpers for the scenes. Text that changes (typing, counting numbers) is a pure function of the scene's time, drawn by one
+  // driver tween, so any frame can be rendered on its own.
+  window.FX = {
+    inr: (v) => '₹' + Math.round(v).toLocaleString('en-IN'),
+    out: (p) => 1 - (1 - p) * (1 - p),
+    p(t, at, dur, ease = FX.out) { return ease(Math.max(0, Math.min(1, (t - at) / dur))); },
+    typed(t, text, at, cps = 24) { return text.slice(0, Math.max(0, Math.min(text.length, Math.floor((t - at) * cps)))); },
+    drive(tl, dur, fn) { const o = { t: 0 }; fn(0); tl.fromTo(o, { t: 0 }, { t: dur, duration: dur, ease: 'none', onUpdate: () => fn(o.t) }, 0); },
+  };
+</script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="62" data-width="1920" data-height="1080">
+  <div id="s1-hook" data-composition-id="s1-hook" data-composition-src="compositions/s1-hook.html" data-start="0" data-duration="9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"></div>
+  <div id="s2-today" data-composition-id="s2-today" data-composition-src="compositions/s2-today.html" data-start="9" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+  <div id="s3-chase" data-composition-id="s3-chase" data-composition-src="compositions/s3-chase.html" data-start="19" data-duration="12" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:3"></div>
+  <div id="s4-cycle" data-composition-id="s4-cycle" data-composition-src="compositions/s4-cycle.html" data-start="31" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:4"></div>
+  <div id="s5-books" data-composition-id="s5-books" data-composition-src="compositions/s5-books.html" data-start="39" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
+  <div id="s6-ask" data-composition-id="s6-ask" data-composition-src="compositions/s6-ask.html" data-start="49" data-duration="7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:6"></div>
+  <div id="s7-end" data-composition-id="s7-end" data-composition-src="compositions/s7-end.html" data-start="56" data-duration="6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:7"></div>
+  <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="62" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:50"></div>
+</div>
+<script>
+  window.__timelines['main'] = gsap.timeline({ paused: true });
+</script>
+</body>
+</html>

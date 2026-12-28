@@ -1,0 +1,36 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden}
+  .s7-ground{position:absolute;inset:0;background:var(--ink)}
+  .s7-lock{position:absolute;left:160px;top:236px;width:1600px}
+  .s7-lock .row{display:flex;align-items:center;gap:36px}
+  .s7-lock .m{width:240px;height:136px}.s7-lock .w{height:78px;width:auto;margin-top:8px}
+  .s7-p{margin-top:70px;font-size:104px;line-height:112px;font-weight:700;letter-spacing:-0.03em;color:#fff}
+  .s7-p small{font-size:44px;font-weight:600;color:var(--on-ink);letter-spacing:-0.01em;margin-left:16px}
+  .s7-l{margin-top:18px;font-size:40px;line-height:54px;font-weight:600;color:#D5DCEA}
+  .s7-u{margin-top:40px;width:96px;height:3px;background:var(--gold-lt)}
+  .s7-a{margin-top:26px;font-size:38px;font-weight:600;color:var(--gold-lt)}
+</style>
+<div id="root" data-composition-id="s7-end" data-width="1920" data-height="1080">
+  <div class="s7-ground"></div>
+  <div class="s7-lock">
+    <div class="row"><img id="s7-m" class="m" src="assets/brand/so-mono-white.svg" alt=""><img id="s7-w" class="w" src="assets/brand/so-word-white.svg" alt=""></div>
+    <div id="s7-p" class="s7-p">&#8377;999<small>a month</small></div>
+    <div id="s7-l" class="s7-l">One plan, every feature. Cancel any time.</div>
+    <div id="s7-u" class="s7-u"></div>
+    <div id="s7-a" class="s7-a">app.phaseline.in/gym</div>
+  </div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out';
+  tl.fromTo('.s7-ground', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power3.inOut' }, 0);
+  tl.fromTo('#s7-m', { opacity: 0, scale: 0.92, transformOrigin: '0 50%' }, { opacity: 1, scale: 1, duration: 0.9, ease: E }, 0.6);
+  tl.fromTo('#s7-w', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.4, ease: 'power3.out' }, 0.9);
+  tl.fromTo('#s7-p', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: E }, 1.4);
+  tl.fromTo('#s7-l', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: E }, 1.8);
+  tl.fromTo('#s7-u', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.6, ease: E }, 2.3);
+  tl.fromTo('#s7-a', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.5);
+  window.__timelines['s7-end'] = tl;
+</script>
+</template>

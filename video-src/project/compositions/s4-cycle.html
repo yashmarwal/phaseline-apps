@@ -1,0 +1,61 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+  .lbl{position:absolute;left:120px;top:52px;font-size:22px;font-weight:600;color:var(--gold)}
+  .lbl b{display:inline-block;margin-right:12px;color:var(--ink)}
+  .s4-h{position:absolute;left:160px;top:170px;width:1600px;font-size:72px;line-height:84px;font-weight:700;letter-spacing:-0.026em;color:var(--ink)}
+  .s4-h em{font-style:normal;color:var(--gold)}
+  .s4-sub{position:absolute;left:160px;top:372px;font-size:30px;font-weight:600;color:var(--soft)}
+  .s4-line{position:absolute;left:160px;top:618px;width:1600px;height:4px;background:var(--ink);transform-origin:0 50%}
+  .s4-node{position:absolute;top:604px;width:32px;height:32px;margin-left:-16px;border-radius:50%;border:4px solid var(--ink);background:var(--cream)}
+  .s4-node.paid{background:var(--gold-lt);border-color:var(--gold)}
+  .s4-node.next{background:var(--ink);width:40px;height:40px;margin-left:-20px;top:600px}
+  .s4-node.nope{border-style:dashed;border-color:#9A9486;background:transparent}
+  .s4-t{position:absolute;font-size:28px;font-weight:600;white-space:nowrap;width:420px;margin-left:-210px;text-align:center;color:var(--ink)}
+  .s4-t small{display:block;font-size:22px;font-weight:600;color:var(--soft);margin-top:4px}
+  .s4-t.up{top:520px}.s4-t.dn{top:668px}
+  .s4-t.nope{color:#8A8478;text-decoration:line-through;text-decoration-thickness:3px}
+  .s4-t.nope small{text-decoration:none}
+  .s4-box{position:absolute;left:766px;top:496px;width:268px;height:158px;border:3px solid var(--gold);border-radius:12px}
+  .s4-br{position:absolute;left:400px;top:676px;width:113px;height:0;border-top:3px solid var(--red)}
+</style>
+<div id="root" data-composition-id="s4-cycle" data-width="1920" data-height="1080">
+  <div class="lbl"><b>03</b>Due dates</div>
+  <h2 id="s4-h" class="s4-h">Pay late, and the next due date <em>stays on the member's own cycle.</em></h2>
+  <div id="s4-sub" class="s4-sub">A monthly member whose fee is due on the 5th</div>
+
+  <div id="s4-line" class="s4-line"></div>
+  <div id="s4-n1" class="s4-node" style="left:400px"></div>
+  <div id="s4-t1" class="s4-t up" style="left:400px">Due 5 Mar</div>
+  <div id="s4-n2" class="s4-node paid" style="left:513px"></div>
+  <div id="s4-t2" class="s4-t dn" style="left:513px;top:690px">Paid 12 Mar<small>7 days late</small></div>
+  <div id="s4-n4" class="s4-node nope" style="left:1013px"></div>
+  <div id="s4-t4" class="s4-t dn nope" style="left:1013px">12 Apr<small>Not counted from the day they paid</small></div>
+  <div id="s4-n3" class="s4-node next" style="left:900px"></div>
+  <div id="s4-t3" class="s4-t up" style="left:900px">Next due 5 Apr</div>
+  <div id="s4-box" class="s4-box"></div>
+  <div id="s4-n5" class="s4-node" style="left:1383px"></div>
+  <div id="s4-t5" class="s4-t up" style="left:1383px">5 May</div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const E = 'expo.out';
+  tl.fromTo('#s4-h', { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: E }, 0.3);
+  tl.fromTo('#s4-sub', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1.0);
+  tl.fromTo('#s4-line', { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power2.inOut' }, 1.1);
+  const pop = (n, t, at) => {
+    tl.fromTo(n, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, at);
+    tl.fromTo(t, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, at + 0.1);
+  };
+  pop('#s4-n1', '#s4-t1', 1.7);
+  pop('#s4-n2', '#s4-t2', 2.6);
+  // the wrong date appears, then is struck out
+  tl.fromTo(['#s4-n4', '#s4-t4'], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.8);
+  tl.to(['#s4-n4', '#s4-t4'], { opacity: 0.55, duration: 0.5 }, 5.0);
+  pop('#s4-n3', '#s4-t3', 5.0);
+  tl.fromTo('#s4-box', { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 5.5);
+  pop('#s4-n5', '#s4-t5', 6.4);
+  tl.to(['#s4-h', '#s4-sub', '#s4-line', '#s4-box', '#root .lbl', '.s4-node', '.s4-t'], { opacity: 0, y: -24, duration: 0.4, ease: 'power3.in' }, 7.5);
+  window.__timelines['s4-cycle'] = tl;
+</script>
+</template>
