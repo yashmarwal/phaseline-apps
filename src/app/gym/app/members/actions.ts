@@ -8,7 +8,8 @@ import { requireOwner, requireSession } from "@/lib/session";
 import { insertMember, MemberLimitError } from "@/lib/members";
 import { isRealDate, istDate, normalizePhone, parseAmount } from "@/lib/fees-logic";
 
-export type MemberFormState = { error?: string } | undefined;
+/** dup: another member already has this mobile number. The form shows who, and lets the owner go ahead anyway (families do share a number). */
+export type MemberFormState = { error?: string; dup?: { id: string; name: string; number: string } } | undefined;
 
 const PLANS = ["Monthly", "Quarterly", "Half-Yearly", "Annual"];
 const DATE = { test: isRealDate }; // a real calendar date, so 2026-02-31 is refused with a message, not a crash
@@ -48,6 +49,15 @@ export async function saveMember(_: MemberFormState, f: FormData): Promise<Membe
   let photo: Awaited<ReturnType<typeof readImage>> = null;
   let thumb: Buffer | null = null;
   try { photo = await readImage(f.get("photo")); thumb = (await readImage(f.get("photo_thumb"), 20 * 1024))?.buf ?? null; } catch (e) { return { error: (e as Error).message }; }
+
+  // the same mobile number twice usually means the same person is being added again, so ask first (one tap to carry on, because families share a number)
+  if (f.get("confirm_dup") !== "1") {
+    const own = id ? await one<{ phone: string }>("select phone from members where gym_id = $1 and id = $2", [s.gym.id, id]) : null;
+    if (!own || own.phone !== p.v.phone) {
+      const other = await one<{ id: string; name: string; number: string }>("select id, name, number from members where gym_id = $1 and phone = $2 and id <> $3 order by joined_at desc limit 1", [s.gym.id, p.v.phone, id || "00000000-0000-0000-0000-000000000000"]);
+      if (other) return { error: `${other.name} (${other.number}) already has this mobile number. Are you adding the same person twice?`, dup: other };
+    }
+  }
 
   if (!id) {
     if (!photo) return { error: "Add the member's photo. Take one with the camera or upload one." };

@@ -14,7 +14,7 @@ function Brand({ s }: { s: Session }) {
     <Link prefetch={false} href="/gym/app" className="flex min-h-11 min-w-0 items-center gap-3">
       {s.gym.hasLogo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/gym/logo/${s.gym.slug}`} alt="" className="size-9 shrink-0 rounded-lg object-cover" />
+        <img src={`/gym/logo/${s.gym.slug}?v=${s.gym.logoV}`} alt="" className="size-9 shrink-0 rounded-lg object-cover" />
       ) : (
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-ink">{initials(s.gym.name)}</span>
       )}

@@ -53,7 +53,8 @@ export async function saveSettings(_: SettingsState, f: FormData): Promise<Setti
 
   await q(
     `update gyms set name=$2, address=$3, timings=$4, gst_number=$5, plan_months=$6, theme=$7, accent=$8, plan_prices=$11::jsonb,
-       logo = coalesce($9, logo), logo_type = case when $9::bytea is null then logo_type else $10 end where id=$1`,
+       logo = coalesce($9, logo), logo_type = case when $9::bytea is null then logo_type else $10 end,
+       logo_v = case when $9::bytea is null then logo_v else logo_v + 1 end where id=$1`,
     [s.gym.id, name, address, timings, gst, months, theme, accent, logo?.buf ?? null, logo?.type ?? null, JSON.stringify(prices)],
   );
   await audit(s, "settings.update", { theme, months, prices });

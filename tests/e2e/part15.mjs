@@ -6,6 +6,7 @@ import pg from "pg";
 import { launch, newPage, signup, BASE, PHONE, assert } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
+const files = (c) => (c.attachments ?? []).filter((a) => a.content_id !== "spotter-logo"); // the logo travels inside every email; these are the real attachments
 const SECRET = process.env.CRON_SECRET;
 assert.ok(SECRET, "CRON_SECRET missing");
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -114,7 +115,7 @@ try {
   assert.ok(arch.archived.length >= 1, JSON.stringify(arch));
   const yearly = mails.find((m) => /payments and expenses for FY 2024-25/.test(m.subject));
   assert.ok(yearly, "yearly email names payments and expenses: " + mails.map((m) => m.subject).join(" | "));
-  assert.deepEqual(yearly.attachments.map((a) => a.filename).sort(), ["expenses-FY-2024-25.csv", "payments-FY-2024-25.csv"]);
+  assert.deepEqual(files(yearly).map((a) => a.filename).sort(), ["expenses-FY-2024-25.csv", "payments-FY-2024-25.csv"]);
   assert.match(Buffer.from(yearly.attachments.find((a) => a.filename.startsWith("expenses")).content, "base64").toString(), /July rent,20000/);
   assert.equal(await count("select count(*) from expenses where gym_id = $1 and note = 'July rent'"), 0, "the archived old expense is deleted");
   assert.equal(await count("select count(*) from expenses where gym_id = $1 and note = 'recent'"), 1, "a recent expense stays");
@@ -157,7 +158,7 @@ try {
   assert.ok(w.training >= 1, JSON.stringify(w));
   const tm = mailsTo("training@example.test");
   assert.equal(tm.length, 1);
-  const csv = Buffer.from(tm[0].attachments[0].content, "base64").toString();
+  const csv = Buffer.from(files(tm[0])[0].content, "base64").toString();
   assert.match(csv, /\[member\]/); assert.doesNotMatch(csv, /Pooja|9777777777|pooja@/); assert.doesNotMatch(tm[0].text + tm[0].subject, new RegExp(acct.gym));
   assert.equal(await count("select count(*) from spotter_questions", []), 0, "sent questions are deleted");
   assert.equal(await count("select count(*) from email_log where to_email = 'training@example.test' and body like '%questions from this week%'", []), 0, "the email text is not kept either");
@@ -183,7 +184,7 @@ try {
   assert.ok((await db.query("select deletion_requested_at from gyms where id = $1", [gym])).rows[0].deletion_requested_at);
   const first = mails.find((m) => /your account is switched off/.test(m.subject));
   assert.ok(first, "owner is emailed");
-  assert.deepEqual(first.attachments.map((a) => a.filename).sort(), [`expenses-all-data.csv`, `free-trials-all-data.csv`, `members-all-data.csv`, `payments-all-data.csv`], "all the data comes with it");
+  assert.deepEqual(files(first).map((a) => a.filename).sort(), [`expenses-all-data.csv`, `free-trials-all-data.csv`, `members-all-data.csv`, `payments-all-data.csv`], "all the data comes with it");
   assert.match(Buffer.from(first.attachments.find((a) => a.filename.startsWith("members")).content, "base64").toString(), /Keep Kiran/);
   for (const path of ["/gym/app", "/gym/app/members", "/gym/app/settings"]) { await p.goto(BASE + path); assert.ok(p.url().endsWith("/gym/restore"), `${path} is switched off`); }
   assert.equal((await p.request.get(`${BASE}/gym/app/export/members`)).status(), 403, "exports are off while switched off");
@@ -201,7 +202,7 @@ try {
   const c1 = await cron(today, gym);
   assert.ok(c1.lifecycle[gym]?.includes("acct-final"), JSON.stringify(c1));
   const lastMail = mails.find((m) => /deleted tomorrow/.test(m.subject));
-  assert.ok(lastMail && lastMail.attachments.length === 4, "last email carries all the data");
+  assert.ok(lastMail && files(lastMail).length === 4, "last email carries all the data");
   assert.equal(await count("select count(*) from gyms where id = $1", [gym]), 1, "not erased the same day");
   mailOk = false; // the emails are a courtesy: even if the provider refuses everything, the erase day still erases
   await db.query("update gyms set deletion_requested_at = now() - interval '31 days' where id = $1", [gym]);

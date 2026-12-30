@@ -9,7 +9,8 @@ const LINE = "#E4DCC9";
 
 export const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The picture in the header. It must be a public address, so it comes from APP_URL (the live site). If the email program blocks pictures, the name next to it still shows. */
+/** The logo travels inside the email (content id below, attached by sendEmail). If the provider ever refuses that, sendEmail swaps in the public address on APP_URL. */
+export const LOGO_CID = "spotter-logo";
 const base = () => (process.env.APP_URL || "https://app.phaseline.in").replace(/\/+$/, "");
 
 type Block = { text: string } | { button: { label: string; url: string } } | { code: string; note?: string } | { rows: [string, string][]; total?: [string, string] };
@@ -33,7 +34,7 @@ function renderBlock(b: Block): string {
 }
 
 export function brandedEmail(opts: { preview?: string; heading?: string; blocks: Block[] }): string {
-  const logo = `${base()}/brand/spotter-os-mark-white.png`;
+  const logo = `cid:${LOGO_CID}`;
   const rows = opts.blocks.map(renderBlock).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>`
     + `<body style="margin:0;padding:0;background:#EEF0F3">`
@@ -102,3 +103,6 @@ export function receiptEmail(r: Receipt): { subject: string; text: string; html:
   });
   return { subject, text, html };
 }
+
+/** The same email with the logo loaded from the live site instead of from inside the message (the fallback). */
+export const withHostedLogo = (html: string) => html.replace(`cid:${LOGO_CID}`, `${base()}/brand/spotter-os-mark-white.png`);

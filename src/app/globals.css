@@ -150,17 +150,5 @@ dialog.sheet.side:not([open])::backdrop { background-color: transparent; }
   @keyframes dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 0.9; } }
 }
 
-/* Spotter AI's thinking orb: the same idea as the Fitness Future one (a ball that turns while three soft shadows swirl inside it), in this gym's own accent colour */
-.spotter-orb {
-  --s: 0.17; /* the shadows were drawn for a 180px ball; this one is 30px */
-  display: inline-block; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9999px; transform: rotate(90deg); background-color: color-mix(in srgb, var(--c-accent) 30%, #fff);
-  box-shadow: 0 calc(10px * var(--s)) calc(20px * var(--s)) 0 #fff inset, 0 calc(20px * var(--s)) calc(30px * var(--s)) 0 color-mix(in srgb, var(--c-accent) 40%, #fff) inset, 0 calc(60px * var(--s)) calc(60px * var(--s)) 0 var(--c-accent) inset;
-}
-@keyframes spotter-orb {
-  0%, 100% { transform: rotate(90deg); box-shadow: 0 calc(10px * var(--s)) calc(20px * var(--s)) 0 #fff inset, 0 calc(20px * var(--s)) calc(30px * var(--s)) 0 color-mix(in srgb, var(--c-accent) 40%, #fff) inset, 0 calc(60px * var(--s)) calc(60px * var(--s)) 0 var(--c-accent) inset; }
-  50% { transform: rotate(270deg); box-shadow: 0 calc(10px * var(--s)) calc(20px * var(--s)) 0 #fff inset, 0 calc(20px * var(--s)) calc(10px * var(--s)) 0 color-mix(in srgb, var(--c-accent) 70%, #000) inset, 0 calc(40px * var(--s)) calc(60px * var(--s)) 0 color-mix(in srgb, var(--c-accent) 60%, #fff) inset; }
-}
-@media (prefers-reduced-motion: no-preference) { .spotter-orb { animation: spotter-orb 2s linear infinite; } }
-
 /* view-only (subscription lapsed): nothing that changes data is shown */
 [data-view-only] [data-write] { display: none !important; }

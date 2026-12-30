@@ -105,7 +105,7 @@ export default function AskForm({ focus = false, figures, today }: { focus?: boo
       {pending && (
         <div className="mt-5 space-y-3" role="status">
           {asking && <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-accent-ink">{asking}</p>}
-          <p className="card flex w-fit items-center gap-3 p-3.5 text-mute"><span className="spotter-orb" aria-hidden="true" />Checking your gym figures</p>
+          <p className="card flex w-fit items-center p-3.5 text-mute"><span className="typing-dots" aria-hidden="true"><span /><span /><span /></span><span className="sr-only">Spotter AI is thinking</span></p>
         </div>
       )}
       {state?.error && <p role="alert" className="mt-5 rounded-lg border border-bad/40 px-3 py-2 text-sm text-bad">{state.error}</p>}

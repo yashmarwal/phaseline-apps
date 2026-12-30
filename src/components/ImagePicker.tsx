@@ -31,23 +31,30 @@ export default function ImagePicker({ name, required, square = false, maxSide = 
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const nativeCam = useRef<HTMLInputElement>(null);
+  const [facing, setFacing] = useState<"user" | "environment">("user"); // the selfie camera first, because most photos are of the person at the desk
 
   const stopCam = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
   useEffect(() => stopCam, []);
 
   /** Opens the camera inside the page. Leaving for the phone's camera app can make the browser reload the form and lose it, so that is only the fallback. */
-  async function openCam() {
-    if (!navigator.mediaDevices?.getUserMedia) { nativeCam.current?.click(); return; }
-    showWithHistory(cam.current);
+  async function startStream(mode: "user" | "environment") {
+    stopCam();
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
       if (!cam.current?.open) { s.getTracks().forEach((t) => t.stop()); return; }
       stream.current = s;
+      setFacing(mode);
       if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); }
     } catch {
       cam.current?.close();
       nativeCam.current?.click(); // camera blocked or missing: let the phone's own camera app take the picture
     }
+  }
+
+  async function openCam() {
+    if (!navigator.mediaDevices?.getUserMedia) { nativeCam.current?.click(); return; }
+    showWithHistory(cam.current);
+    await startStream("user");
   }
 
   async function snap() {
@@ -125,8 +132,11 @@ export default function ImagePicker({ name, required, square = false, maxSide = 
               <h2 className="text-lg font-semibold">Take a photo</h2>
               <button type="button" className="btn btn-sm" aria-label="Close camera" onClick={() => cam.current?.close()}><Icon name="x" size={18} /></button>
             </div>
-            <video ref={video} playsInline muted className="mx-auto aspect-square w-full max-w-sm rounded-xl bg-canvas object-cover [transform:scaleX(-1)]" />
-            <button type="button" className="btn btn-primary mt-3 w-full" onClick={snap}><Icon name="camera" size={18} />Capture</button>
+            <video ref={video} playsInline muted className={`mx-auto aspect-square w-full max-w-sm rounded-xl bg-canvas object-cover ${facing === "user" ? "[transform:scaleX(-1)]" : ""}`} />
+            <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+              <button type="button" className="btn btn-primary" onClick={snap}><Icon name="camera" size={18} />Capture</button>
+              <button type="button" className="btn" onClick={() => startStream(facing === "user" ? "environment" : "user")} aria-label={facing === "user" ? "Switch to the back camera" : "Switch to the front camera"}>{facing === "user" ? "Back camera" : "Front camera"}</button>
+            </div>
           </div>
         </dialog>
       )}

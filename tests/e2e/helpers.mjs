@@ -96,7 +96,11 @@ export async function makePhoto(browser, path, w = 2400, h = 1800) {
   return fs.statSync(path).size;
 }
 
-export async function addMember(page, { name, phone = "98765 43210", photo, extra = {}, select = {} }) {
+let phoneSeq = 0;
+/** Every member gets a different mobile number unless the test names one, because the app now asks before the same number is added twice. */
+const nextPhone = () => `9${String(Date.now() % 1e6).padStart(6, "0")}${String(phoneSeq++ % 1000).padStart(3, "0")}`;
+
+export async function addMember(page, { name, phone = nextPhone(), photo, extra = {}, select = {} }) {
   await page.goto(BASE + "/gym/app/members/new");
   await page.setInputFiles('input[type=file][accept="image/*"]:not([capture])', photo);
   await page.waitForSelector("text=Saved size");

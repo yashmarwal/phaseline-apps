@@ -11,7 +11,7 @@ import { eraseOn, viewOnlyFrom } from "@/lib/lifecycle-logic";
 export type Role = "owner" | "front_desk";
 export type Session = {
   user: { id: string; name: string; email: string; role: Role };
-  gym: { id: string; slug: string; name: string; theme: string; accent: string | null; prefix: string; planMonths: number[]; planPrices: Record<string, number>; hasLogo: boolean;
+  gym: { id: string; slug: string; name: string; theme: string; accent: string | null; prefix: string; planMonths: number[]; planPrices: Record<string, number>; hasLogo: boolean; logoV: number;
     /** on: billing is switched on. access: this gym may use the app. status/end come from Razorpay. */
     billing: { on: boolean; access: boolean; status: string; end: Date | null; ending: boolean;
       /** view-only since (or from) this day, and the day all the gym's data is erased if nothing is paid; null when no clock runs */
@@ -38,14 +38,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const tok = readSession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!tok) return null;
   const r = await one<any>(
-    `select u.id, u.name, u.email, u.role, u.session_v, g.id gid, g.slug, g.name gname, g.theme, g.accent, g.member_prefix, g.plan_months, g.plan_prices, (g.logo is not null) has_logo, g.rz_status, g.rz_current_end, g.rz_ending, g.created_at gcreated, g.deletion_requested_at, g.share_questions
+    `select u.id, u.name, u.email, u.role, u.session_v, g.id gid, g.slug, g.name gname, g.theme, g.accent, g.member_prefix, g.plan_months, g.plan_prices, (g.logo is not null) has_logo, g.logo_v, g.rz_status, g.rz_current_end, g.rz_ending, g.created_at gcreated, g.deletion_requested_at, g.share_questions
        from users u join gyms g on g.id = u.gym_id where u.id = $1`,
     [tok.userId],
   );
   if (!r || r.session_v !== tok.version) return null; // removed, or the password was reset since this session began
   return {
     user: { id: r.id, name: r.name, email: r.email, role: r.role },
-    gym: { id: r.gid, slug: r.slug, name: r.gname, theme: r.theme, accent: r.accent, prefix: r.member_prefix, planMonths: r.plan_months, planPrices: r.plan_prices ?? {}, hasLogo: r.has_logo,
+    gym: { id: r.gid, slug: r.slug, name: r.gname, theme: r.theme, accent: r.accent, prefix: r.member_prefix, planMonths: r.plan_months, planPrices: r.plan_prices ?? {}, hasLogo: r.has_logo, logoV: r.logo_v,
       billing: billing(r),
       deletion: r.deletion_requested_at, shareQuestions: r.share_questions },
   };

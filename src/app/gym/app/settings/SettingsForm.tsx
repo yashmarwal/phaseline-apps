@@ -5,7 +5,7 @@ import { PRESETS, themeCss } from "@/lib/theme";
 import { keepOnError } from "@/lib/keep-form";
 import { saveSettings } from "./actions";
 
-type G = { name: string; address: string | null; timings: string | null; gst_number: string | null; plan_months: number[]; plan_prices: Record<string, number>; theme: string; accent: string | null; member_prefix: string; slug: string; has_logo: boolean };
+type G = { name: string; address: string | null; timings: string | null; gst_number: string | null; plan_months: number[]; plan_prices: Record<string, number>; theme: string; accent: string | null; member_prefix: string; slug: string; has_logo: boolean; logo_v: number };
 const LABEL: Record<number, string> = { 1: "Monthly (1 month)", 3: "Quarterly (3 months)", 6: "Half-Yearly (6 months)", 12: "Annual (12 months)" };
 
 export default function SettingsForm({ g }: { g: G }) {
@@ -33,7 +33,7 @@ export default function SettingsForm({ g }: { g: G }) {
           <div><label className="label" htmlFor="timings">Timings</label><input id="timings" name="timings" defaultValue={g.timings ?? ""} placeholder="5:30 AM to 10 PM" maxLength={120} className="input" /></div>
           <div><label className="label" htmlFor="gst">GST number (optional)</label><input id="gst" name="gst" defaultValue={g.gst_number ?? ""} maxLength={15} className="input uppercase" /></div>
         </div>
-        <ImagePicker name="logo" label="Logo" maxSide={256} camera={false} initialSrc={g.has_logo ? `/gym/logo/${g.slug}` : undefined} />
+        <ImagePicker name="logo" label="Logo" maxSide={256} camera={false} initialSrc={g.has_logo ? `/gym/logo/${g.slug}?v=${g.logo_v}` : undefined} />
         <div>
           <span className="label">Member number prefix</span>
           <p className="input flex items-center text-mute">{g.member_prefix}-1001 <span className="ml-auto text-xs">Locked at setup</span></p>

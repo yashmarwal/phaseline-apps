@@ -4,8 +4,8 @@ import { themeCss } from "@/lib/theme";
 import { initials } from "@/lib/format";
 import TrialForm from "./TrialForm";
 
-type G = { slug: string; name: string; address: string | null; timings: string | null; theme: string; accent: string | null; has_logo: boolean };
-const load = (slug: string) => one<G>("select slug, name, address, timings, theme, accent, (logo is not null) has_logo from gyms where slug = $1 and deletion_requested_at is null", [slug]);
+type G = { slug: string; name: string; address: string | null; timings: string | null; theme: string; accent: string | null; has_logo: boolean; logo_v: number };
+const load = (slug: string) => one<G>("select slug, name, address, timings, theme, accent, (logo is not null) has_logo, logo_v from gyms where slug = $1 and deletion_requested_at is null", [slug]);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const g = await load((await params).slug);
@@ -24,7 +24,7 @@ export default async function TrialPage({ params }: { params: Promise<{ slug: st
         <div className="mb-6 flex items-center gap-4">
           {g.has_logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/gym/logo/${g.slug}`} alt="" className="size-14 rounded-xl object-cover" />
+            <img src={`/gym/logo/${g.slug}?v=${g.logo_v}`} alt="" className="size-14 rounded-xl object-cover" />
           ) : (
             <span className="grid size-14 place-items-center rounded-xl bg-accent text-lg font-bold text-accent-ink">{initials(g.name)}</span>
           )}

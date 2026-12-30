@@ -80,9 +80,12 @@ mode = "ok"; calls.length = 0;
 r = await (await cron(inDays(0))).json();
 assert.equal(r.failed.length, 0);
 const mine = calls.filter((c) => c.to === acct.email);
-const yearly = mine.filter((c) => c.attachments);
+const csv = (c) => c.attachments?.find((x) => x.filename.endsWith(".csv"));
+const yearly = mine.filter(csv);
+// every email carries the logo inside it, and its html points at that attachment
+assert.ok(mine.length > 0 && mine.every((c) => /src="cid:spotter-logo"/.test(c.html) && c.attachments.some((x) => x.content_id === "spotter-logo" && x.content.length > 1000)), "each email has the inline logo");
 assert.deepEqual(yearly.map((c) => c.subject.split("for ")[1]).sort(), ["FY 2024-25", "FY 2025-26"]);
-const csvOf = (fy) => Buffer.from(yearly.find((c) => c.subject.endsWith(fy)).attachments[0].content, "base64").toString("utf8");
+const csvOf = (fy) => Buffer.from(csv(yearly.find((c) => c.subject.endsWith(fy))).content, "base64").toString("utf8");
 const a = csvOf("FY 2024-25"), b = csvOf("FY 2025-26");
 assert.equal(a.charCodeAt(0), 0xfeff);
 assert.match(a, /Ravi Nair/); assert.doesNotMatch(a, /Asha/);

@@ -61,9 +61,10 @@ export default function MemberForm({ member, planMonths, today, prefill }: { mem
 
       <div><label className="label" htmlFor="notes">Staff notes (never shown to the member)</label><textarea id="notes" name="notes" rows={3} maxLength={1000} defaultValue={member?.notes ?? ""} className="input" /></div>
 
-      {state?.error && <p role="alert" className="rounded-lg border border-bad/40 px-3 py-2 text-sm text-bad">{state.error}</p>}
-      <div className="flex gap-3">
+      {state?.error && <p role="alert" className={`rounded-lg border px-3 py-2 text-sm ${state.dup ? "border-warn/50 text-warn" : "border-bad/40 text-bad"}`}>{state.error}{state.dup && <> <Link prefetch={false} href={`/gym/app/members/${state.dup.id}`} target="_blank" className="font-medium underline underline-offset-4">Open {state.dup.name}</Link></>}</p>}
+      <div className="flex flex-wrap gap-3">
         <button className="btn btn-primary" disabled={pending}>{pending ? "Saving" : member ? "Save changes" : "Add member"}</button>
+        {state?.dup && <button name="confirm_dup" value="1" className="btn" disabled={pending}>{member ? "Save anyway" : "Add anyway"}</button>}
         <Link prefetch={false} href={member ? `/gym/app/members/${member.id}` : "/gym/app/members"} className="btn">Cancel</Link>
       </div>
     </form>

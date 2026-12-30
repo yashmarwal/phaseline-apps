@@ -177,6 +177,7 @@ create table if not exists login_otps (
 
 -- billing (Razorpay subscription). rz_status is Razorpay's own word for the state; 'none' means never subscribed.
 alter table gyms add column if not exists plan_prices jsonb not null default '{}'; -- the owner's price per plan length, e.g. {"1": 1500, "12": 12000}; the payment form starts from it and can be edited
+alter table gyms add column if not exists logo_v int not null default 1; -- goes up each time the logo is replaced, so browsers and the CDN fetch the new picture
 alter table gyms add column if not exists rz_subscription_id text unique;
 alter table gyms add column if not exists rz_status text not null default 'none';
 alter table gyms add column if not exists rz_current_end timestamptz;   -- end of the period already paid for

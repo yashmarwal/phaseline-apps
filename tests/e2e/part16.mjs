@@ -8,6 +8,7 @@ import pg from "pg";
 import { launch, newPage, PHONE, assert, uid, emailedCode } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
+const files = (c) => (c.attachments ?? []).filter((a) => a.content_id !== "spotter-logo"); // the logo travels inside every email; these are the real attachments
 const KEY = "rzp_test_key", SECRET = "rzp_secret_xyz", PLAN = "plan_TEST1";
 const PORT = 3303, B = `http://localhost:${PORT}`, MOCK = 3995;
 const CRON = process.env.CRON_SECRET;
@@ -94,14 +95,14 @@ try {
   await cron(plusMonths(erase, -1), l.id);
   assert.deepEqual(subjects(l).filter((s) => /deleted on|days left|tomorrow/.test(s)).length, 1);
   assert.match(to(l)[0].subject, /will be deleted on/);
-  assert.ok(!to(l)[0].attachments, "the first two emails link to the download, no attachments");
+  assert.ok(files(to(l)[0]).length === 0, "the first two emails link to the download, no attachments");
   await cron(plusMonths(erase, -1), l.id);
   assert.equal(to(l).length, 1, "same day again sends nothing more");
   await cron(plus(erase, -7), l.id);
   assert.match(to(l)[1].subject, /7 days left/);
   await cron(plus(erase, -1), l.id);
   assert.match(to(l)[2].subject, /deleted tomorrow/);
-  assert.equal(to(l)[2].attachments.length, 4, "the last email carries all the data");
+  assert.equal(files(to(l)[2]).length, 4, "the last email carries all the data");
   assert.equal((await db.query("select count(*) from gyms where id = $1", [l.id])).rows[0].count, "1");
   const gone = await cron(erase, l.id);
   assert.ok(gone.erased.includes(l.id), JSON.stringify(gone));
