@@ -12,12 +12,18 @@ const FROM_PLAN: Record<string, number> = { Monthly: 1, Quarterly: 3, "Half-Year
 
 type Member = { id: string; name: string; last_amount: number | null; plan: string | null; due_date: string | null; joined_at: string };
 
-export default function PaymentDialog({ member, planMonths, today, defaultOpen = false, primary = true }: { member: Member; planMonths: number[]; today: string; defaultOpen?: boolean; primary?: boolean }) {
+export default function PaymentDialog({ member, planMonths, planPrices = {}, today, defaultOpen = false, primary = true }: { member: Member; planMonths: number[]; planPrices?: Record<string, number>; today: string; defaultOpen?: boolean; primary?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState(recordPaymentAction, undefined);
   const start = (member.plan && FROM_PLAN[member.plan] && planMonths.includes(FROM_PLAN[member.plan]) ? FROM_PLAN[member.plan] : planMonths[0]) as Months;
   const [months, setMonths] = useState<Months>(start);
+  // the amount starts from the owner's price for the chosen plan (else the member's last amount) and stays editable; picking another plan only changes it while the owner has not typed their own
+  const suggested = (m: number) => String(planPrices[String(m)] ?? member.last_amount ?? "");
+  const [typed, setTyped] = useState<string | null>(null); // null until the owner types, so a plan change can still suggest its price
+  const amount = typed ?? suggested(months);
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) { setSeen(state); if (state?.ok && !state.duplicate) setTyped(null); } // saved: next time starts from the price again
 
   useEffect(() => { if (defaultOpen) ref.current?.showModal(); }, [defaultOpen]);
   useEffect(() => {
@@ -44,7 +50,8 @@ export default function PaymentDialog({ member, planMonths, today, defaultOpen =
 
           <div>
             <label className="label" htmlFor={`amt-${member.id}`}>Amount received (₹)</label>
-            <input id={`amt-${member.id}`} name="amount" inputMode="numeric" required autoFocus defaultValue={member.last_amount ?? ""} autoComplete="off" className="input text-lg" />
+            <input id={`amt-${member.id}`} name="amount" inputMode="numeric" required autoFocus value={amount} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="input text-lg" />
+            {planPrices[String(months)] && <p className="muted mt-1">{LABEL[months]} price is ₹{planPrices[String(months)].toLocaleString("en-IN")}. Change the amount if this member pays differently.</p>}
           </div>
 
           <fieldset>

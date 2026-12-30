@@ -4,10 +4,11 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
-import { PENDING_COOKIE, SESSION_COOKIE, SESSION_DAYS, hashPassword, signSession, verifyPassword } from "@/lib/auth";
+import { LOGIN_PENDING_COOKIE, PENDING_COOKIE, SESSION_COOKIE, SESSION_DAYS, hashPassword, readPending, signPending, signSession, verifyPassword } from "@/lib/auth";
 import { one, tx } from "@/lib/db";
 import { allow } from "@/lib/ratelimit";
 import { sendEmail } from "@/lib/mail";
+import { otpEmail } from "@/lib/mail-html";
 
 export type FormState = { error?: string; values?: Record<string, string> } | undefined;
 
@@ -69,7 +70,8 @@ async function sendCode(email: string, p: { gymName: string; name: string; prefi
        attempts = 0, expires_at = now() + interval '10 minutes', sent_at = now()`,
     [email, p.gymName, p.name, p.prefix, p.hash, codeHash(email, code)],
   );
-  const sent = await sendEmail(null, email, `${code} is your Spotter OS code`, `Hi ${p.name},\n\nYour code to create ${p.gymName} on Spotter OS is ${code}.\n\nIt works for 10 minutes. If you did not ask for it, ignore this email. Nothing is created until the code is entered.`, [], false);
+  const m = otpEmail({ name: p.name, code, what: `to create ${p.gymName} on Spotter OS` });
+  const sent = await sendEmail(null, email, m.subject, m.text, [], false, m.html);
   if (!sent && (process.env.RESEND_API_KEY || process.env.NODE_ENV === "production")) return "We could not email the code. Check the address and try again.";
   if (!sent) console.log(`[dev] sign-up code for ${email}: ${code}`); // local development has no email provider
   return null;
@@ -141,11 +143,68 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   if (!(await allow(`login:${email}`, 8, 900)) || !(await allow(`loginip:${await ip()}`, 40, 900)))
     return fail("Too many attempts. Wait 15 minutes and try again.");
 
-  const u = await one<{ id: string; password_hash: string; session_v: number }>("select id, password_hash, session_v from users where email = $1", [email]);
+  const u = await one<{ id: string; name: string; password_hash: string }>("select id, name, password_hash from users where email = $1", [email]);
   // same message for unknown email and wrong password
   if (!u || !(await verifyPassword(password, u.password_hash))) return fail("Email or password is not right.");
+  // the password is right: now prove it is really them with a code sent to their email. No session starts until the code is entered.
+  if (!(await allow(`otpsend:${email}`, 5, 3600))) return fail("Too many codes sent to this email. Try again in an hour.");
+  const err = await sendLoginCode({ id: u.id, email, name: u.name });
+  if (err) return fail(err);
+  (await cookies()).set(LOGIN_PENDING_COOKIE, signPending(u.id), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/gym", maxAge: 600 });
+  redirect("/gym/login/verify");
+}
+
+/** Emails a fresh 6-digit login code and keeps only its hash. Returns an error message, or null when it went out. */
+async function sendLoginCode(u: { id: string; email: string; name: string }): Promise<string | null> {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  await one(
+    `insert into login_otps (user_id, code_hash, expires_at) values ($1,$2, now() + interval '10 minutes')
+     on conflict (user_id) do update set code_hash = $2, attempts = 0, expires_at = now() + interval '10 minutes', sent_at = now() returning user_id`,
+    [u.id, codeHash(u.email, code)],
+  );
+  const m = otpEmail({ name: u.name, code, what: "to log in to Spotter OS" });
+  const sent = await sendEmail(null, u.email, m.subject, m.text, [], false, m.html);
+  if (!sent && (process.env.RESEND_API_KEY || process.env.NODE_ENV === "production")) return "We could not email the code. Try again in a minute.";
+  if (!sent) console.log(`[dev] login code for ${u.email}: ${code}`); // local development has no email provider
+  return null;
+}
+
+export async function verifyLogin(_: FormState, f: FormData): Promise<FormState> {
+  const userId = readPending((await cookies()).get(LOGIN_PENDING_COOKIE)?.value);
+  if (!userId) redirect("/gym/login");
+  const code = String(f.get("code") ?? "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
+  if (!(await allow(`otpip:${await ip()}`, 30, 900))) return { error: "Too many attempts. Wait 15 minutes and try again." };
+  const u = await one<{ id: string; email: string; session_v: number }>("select id, email, session_v from users where id = $1", [userId]);
+  if (!u) redirect("/gym/login");
+  // one statement checks and claims the code, so two tabs cannot both use it
+  const row = await one<{ user_id: string }>(
+    "delete from login_otps where user_id = $1 and code_hash = $2 and expires_at > now() and attempts < 5 returning user_id",
+    [u.id, codeHash(u.email, code)],
+  );
+  if (!row) {
+    const left = await one<{ attempts: number; expired: boolean }>("update login_otps set attempts = attempts + 1 where user_id = $1 returning attempts, expires_at <= now() as expired", [u.id]);
+    if (!left) return { error: "That code has been used or has expired. Log in again to get a new one." };
+    if (left.expired) return { error: "That code has expired. Ask for a new one." };
+    if (left.attempts >= 5) return { error: "Too many wrong codes. Ask for a new one." };
+    return { error: "That code is not right. Check the email and try again." };
+  }
+  (await cookies()).delete({ name: LOGIN_PENDING_COOKIE, path: "/gym" });
   await startSession(u.id, u.session_v);
   redirect("/gym/app");
+}
+
+export async function resendLoginCode(_: ResendState): Promise<ResendState> {
+  void _;
+  const userId = readPending((await cookies()).get(LOGIN_PENDING_COOKIE)?.value);
+  if (!userId) return { error: "This log in has expired. Start again." };
+  const u = await one<{ id: string; email: string; name: string; wait: number }>(
+    "select u.id, u.email, u.name, greatest(0, 60 - extract(epoch from now() - coalesce(o.sent_at, now() - interval '1 hour')))::int as wait from users u left join login_otps o on o.user_id = u.id where u.id = $1", [userId]);
+  if (!u) return { error: "This log in has expired. Start again." };
+  if (u.wait > 0) return { error: `Wait ${u.wait} seconds before asking for another code.` };
+  if (!(await allow(`otpsend:${u.email}`, 5, 3600))) return { error: "Too many codes sent. Try again in an hour." };
+  const err = await sendLoginCode(u);
+  return err ? { error: err } : { sent: `A new code is on its way to ${u.email}.` };
 }
 
 const sha = (t: string) => createHash("sha256").update(t).digest("hex");

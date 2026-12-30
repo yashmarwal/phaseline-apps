@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { login, requestReset, resendSignupCode, resetPassword, signup, verifySignup, type FormState } from "./actions";
+import { login, requestReset, resendLoginCode, resendSignupCode, resetPassword, signup, verifyLogin, verifySignup, type FormState } from "./actions";
 
 function Err({ state }: { state: FormState }) {
   return state?.error ? <p role="alert" className="rounded-lg border border-bad/40 px-3 py-2 text-sm text-bad">{state.error}</p> : null;
@@ -96,6 +96,30 @@ export function VerifyForm({ email }: { email: string }) {
       <form action={resend} className="text-center text-sm text-mute">
         <button className="underline underline-offset-4" disabled={sending}>{sending ? "Sending" : "Send a new code"}</button>
         {" or "}<Link prefetch={false} href="/gym/signup" className="underline underline-offset-4">use a different email</Link>
+        {again?.sent && <p role="status" className="mt-2">{again.sent}</p>}
+        {again?.error && <p role="alert" className="mt-2 text-bad">{again.error}</p>}
+      </form>
+    </div>
+  );
+}
+
+export function LoginVerifyForm({ email }: { email: string }) {
+  const [state, action, pending] = useActionState(verifyLogin, undefined);
+  const [again, resend, sending] = useActionState(resendLoginCode, undefined);
+  return (
+    <div className="space-y-4">
+      <form action={action} className="space-y-4">
+        <div>
+          <label className="label" htmlFor="code">6-digit code</label>
+          <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus className="input otp-input" aria-describedby="code-help" />
+          <p id="code-help" className="muted mt-1">Sent to {email}. It works for 10 minutes.</p>
+        </div>
+        <Err state={state} />
+        <button className="btn btn-primary w-full" disabled={pending}>{pending ? "Checking" : "Log in"}</button>
+      </form>
+      <form action={resend} className="text-center text-sm text-mute">
+        <button className="underline underline-offset-4" disabled={sending}>{sending ? "Sending" : "Send a new code"}</button>
+        {" or "}<Link prefetch={false} href="/gym/login" className="underline underline-offset-4">use a different account</Link>
         {again?.sent && <p role="status" className="mt-2">{again.sent}</p>}
         {again?.error && <p role="alert" className="mt-2 text-bad">{again.error}</p>}
       </form>

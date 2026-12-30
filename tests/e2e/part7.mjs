@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { launch, newPage, signup, makePhoto, addMember, pay, BASE, PHONE, DESK, SHOTS, assert } from "./helpers.mjs";
+import { launch, newPage, signup, makePhoto, addMember, pay, BASE, PHONE, DESK, SHOTS, assert, enterLoginCode } from "./helpers.mjs";
 import { istDate, addMonthsClamped, monthRange } from "../../src/lib/fees-logic.ts";
 
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -108,7 +108,7 @@ await owner.fill("#sname", "Desk"); await owner.fill("#semail", deskEmail); awai
 await owner.click("button:has-text('Add front desk login')");
 await owner.waitForSelector("main form [role=status]");
 const desk = await newPage(browser, DESK);
-await desk.goto(BASE + "/gym/login"); await desk.fill("#email", deskEmail); await desk.fill("#password", "desk-pass-123"); await desk.click("main form button");
+await desk.goto(BASE + "/gym/login"); await desk.fill("#email", deskEmail); await desk.fill("#password", "desk-pass-123"); await desk.click("main form button"); await enterLoginCode(desk, deskEmail);
 await desk.waitForURL("**/gym/app");
 for (const path of ["expenses", "reports"]) { await desk.goto(`${BASE}/gym/app/${path}`); assert.equal(new URL(desk.url()).pathname, "/gym/app"); }
 for (const path of ["members", "payments"]) assert.equal((await desk.context().request.get(`${BASE}/gym/app/export/${path}`)).status(), 403);
@@ -140,7 +140,7 @@ await owner.keyboard.press("ArrowDown");
 ok("Ctrl+K finds a member by name or phone, jumps to a page, closes with Esc");
 
 const ph = await newPage(browser, PHONE);
-await ph.goto(BASE + "/gym/login"); await ph.fill("#email", acct.email); await ph.fill("#password", acct.password); await ph.click("main form button");
+await ph.goto(BASE + "/gym/login"); await ph.fill("#email", acct.email); await ph.fill("#password", acct.password); await ph.click("main form button"); await enterLoginCode(ph, acct.email);
 await ph.waitForURL("**/gym/app");
 await ph.click("button[aria-label='Search members and pages']");
 await ph.waitForSelector("dialog[open] input");

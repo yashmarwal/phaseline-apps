@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createHmac } from "node:crypto";
 import pg from "pg";
-import { launch, newPage, PHONE, DESK, assert, uid, emailedCode } from "./helpers.mjs";
+import { launch, newPage, PHONE, DESK, assert, uid, emailedCode, enterLoginCode } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
 const KEY = "rzp_test_key", SECRET = "rzp_secret_xyz", WH = "wh_secret_abc", PLAN = "plan_TEST1";
@@ -197,6 +197,19 @@ try {
   assert.ok(mails.includes("Your subscription is active") && mails.includes("Your subscription is cancelled") && mails.includes("We could not take your subscription payment"), "owner was emailed: " + mails.join(" | "));
   ok("cancel (Razorpay keeps it 'active' but flags it ending) keeps the gym working until the paid period ends, no double subscribe, owner is emailed at each change");
 
+  // 8b. a successful charge sends one branded receipt; a repeated delivery of the same event sends none
+  const rid = `evt_${uid()}`, nowSec = Math.floor(Date.now() / 1000);
+  const charged = { event: "subscription.charged", payload: { subscription: { entity: { id: sub1, current_start: nowSec, current_end: nowSec + 30 * 86400 } }, payment: { entity: { id: "pay_RCPT1", amount: 49900, currency: "INR", method: "upi", status: "captured", created_at: nowSec } } } };
+  assert.equal((await webhook(charged, { id: rid })).status, 200);
+  assert.equal((await webhook(charged, { id: rid })).status, 200);
+  const receipts = async () => (await db.query("select subject from email_log where to_email = $1 and subject like 'Payment receipt:%'", [a.email])).rows;
+  await until(async () => (await receipts()).length >= 1);
+  await new Promise((r) => setTimeout(r, 1500));
+  const rr = await receipts();
+  assert.equal(rr.length, 1, "one receipt for one charge, even when the event arrives twice");
+  assert.match(rr[0].subject, /^Payment receipt: ₹499 for /);
+  ok("a charge emails the owner one payment receipt (repeat deliveries do not send another)");
+
   // 9. period ends -> locked, can subscribe again with a NEW subscription
   await ctl(`/${sub1}/expire`);
   await webhook(evt("subscription.cancelled", sub1));
@@ -224,7 +237,7 @@ try {
   await p.click("button:has-text('Add front desk login')");
   await p.waitForSelector("text=can now log in");
   const d = await page();
-  await d.goto(B + "/gym/login"); await d.fill("#email", deskEmail); await d.fill("#password", "desk-pass-1234"); await d.click("button:has-text('Log in')");
+  await d.goto(B + "/gym/login"); await d.fill("#email", deskEmail); await d.fill("#password", "desk-pass-1234"); await d.click("button:has-text('Log in')"); await enterLoginCode(d, deskEmail);
   await d.waitForURL("**/gym/app");
   await d.goto(B + "/gym/app/billing");
   assert.match(await d.locator("main").innerText(), /Only the owner/);

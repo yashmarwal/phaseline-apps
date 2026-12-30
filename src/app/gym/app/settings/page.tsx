@@ -11,7 +11,7 @@ export const metadata = { title: "Settings" };
 export default async function Settings({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const s = await requireOwner({ view: true });
   const { welcome } = await searchParams;
-  const g = await one<any>("select name, address, timings, gst_number, plan_months, theme, accent, member_prefix, slug, (logo is not null) has_logo from gyms where id = $1", [s.gym.id]);
+  const g = await one<any>("select name, address, timings, gst_number, plan_months, plan_prices, theme, accent, member_prefix, slug, (logo is not null) has_logo from gyms where id = $1", [s.gym.id]);
   return (
     <div>
       <h1 className="h1 mb-1">{welcome ? "Set up your gym" : "Settings"}</h1>

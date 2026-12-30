@@ -1,5 +1,5 @@
 "use client";
-import { showWithHistory } from "@/lib/dialog-history";
+import { goFromDialog, showWithHistory } from "@/lib/dialog-history";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
@@ -40,7 +40,7 @@ export default function MemberPicker({ defaultOpen = false }: { defaultOpen?: bo
           <input type="search" autoFocus value={term} onChange={(e) => search(e.target.value)} placeholder="Name, number or phone" aria-label="Find a member" className="input" />
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {res.map((m) => (
-              <li key={m.id}><button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left hover:bg-canvas" onClick={() => router.push(`/gym/app/members/${m.id}?pay=1`)}>
+              <li key={m.id}><button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left hover:bg-canvas" onClick={() => goFromDialog(ref.current, router, `/gym/app/members/${m.id}?pay=1`)}>
                 <span className="font-medium">{m.name}</span><span className="muted">{m.number} · {m.phone}</span></button></li>
             ))}
             {term.trim().length >= 2 && res.length === 0 && <li className="muted py-3">No member found for this.</li>}

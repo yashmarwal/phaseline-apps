@@ -1,7 +1,7 @@
 // Legal pages: they open without logging in, say what the app really does, are linked from the screens people see,
 // and neither they nor the app's screens name the companies and tools behind it.
 // Run: BASE=http://localhost:3300 node --env-file=.env.local --env-file=tests/e2e/test.env tests/e2e/part17.mjs
-import { launch, newPage, signup, BASE, PHONE, DESK, assert } from "./helpers.mjs";
+import { launch, newPage, signup, BASE, PHONE, DESK, assert, enterLoginCode } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
 const VENDORS = /anthropic|claude|haiku|razorpay|resend|supabase|vercel|postgres|next\.?js|vapid|web-?push|openai|chatgpt|gemini/i;
@@ -51,7 +51,7 @@ await ph.click("button[aria-label^='Menu']");
 assert.equal(await ph.locator("dialog[open] nav[aria-label=Legal] a").count(), 4, "the phone menu has the legal links");
 await ph.keyboard.press("Escape");
 const dk = await newPage(browser, DESK);
-await dk.goto(BASE + "/gym/login"); await dk.fill("#email", acct.email); await dk.fill("#password", acct.password); await dk.click("button:has-text('Log in')"); await dk.waitForURL("**/gym/app**");
+await dk.goto(BASE + "/gym/login"); await dk.fill("#email", acct.email); await dk.fill("#password", acct.password); await dk.click("button:has-text('Log in')"); await enterLoginCode(dk, acct.email); await dk.waitForURL("**/gym/app**");
 assert.equal(await dk.locator("aside nav[aria-label=Legal] a").count(), 4, "the desktop sidebar has the legal links");
 // the free-trial page tells people where their details go
 ok("no vendor or tool names on any app screen; legal links in the phone menu and the desktop sidebar");

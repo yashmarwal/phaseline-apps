@@ -57,6 +57,27 @@ export async function emailedCode(email) {
   throw new Error("code not found");
 }
 
+/** Same as emailedCode, for the code that log in asks for after the password is right. */
+export async function loginEmailedCode(email) {
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:54329/gym" });
+  await c.connect();
+  const { rows } = await c.query("select o.code_hash from login_otps o join users u on u.id = o.user_id where u.email = $1", [email.toLowerCase()]);
+  await c.end();
+  if (!rows[0]) throw new Error("no pending log in for " + email);
+  for (let n = 0; n < 1_000_000; n++) {
+    const code = String(n).padStart(6, "0");
+    if (createHash("sha256").update(`${email.toLowerCase()}:${code}`).digest("hex") === rows[0].code_hash) return code;
+  }
+  throw new Error("login code not found");
+}
+
+/** After the password is accepted, the app asks for the emailed code. */
+export async function enterLoginCode(page, email) {
+  await page.waitForURL("**/gym/login/verify");
+  await page.fill("#code", await loginEmailedCode(email));
+  await page.click("main form button:has-text('Log in')");
+}
+
 export { assert };
 
 /** Writes a large noisy JPEG (a stand-in for a phone camera photo) and returns its size in bytes. */

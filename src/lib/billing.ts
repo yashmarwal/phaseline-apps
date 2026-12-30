@@ -1,6 +1,8 @@
 import "server-only";
 import { q, tx } from "@/lib/db";
 import { emailOwners } from "@/lib/mail";
+import { receiptEmail } from "@/lib/mail-html";
+import { LEGAL } from "@/lib/legal";
 import { billingOn, rz, type RzPlan, type RzSub } from "@/lib/razorpay";
 import { canSubscribe } from "@/lib/billing-logic";
 
@@ -48,6 +50,37 @@ export async function notifyChange(r: SyncResult | null): Promise<void> {
   const m = msg[key];
   if (!m) return;
   try { await emailOwners(r.gymId, m[0], m[1]); } catch (e) { console.error("[billing] email failed", e); }
+}
+
+const METHOD: Record<string, string> = { upi: "UPI AutoPay", card: "Card", emandate: "Bank mandate", netbanking: "Net banking", wallet: "Wallet" };
+
+/**
+ * The branded receipt for one successful monthly charge (Razorpay event "subscription.charged"). Razorpay's own email still goes out;
+ * this one is in the app's look and names the gym and the period. The amount and dates come from the signed event itself.
+ * The caller has already de-duplicated by event id, so a repeated delivery does not send a second receipt. Never throws.
+ */
+export async function notifyCharge(gymId: string, ev: any): Promise<void> {
+  try {
+    const pay = ev?.payload?.payment?.entity;
+    const sub = ev?.payload?.subscription?.entity;
+    if (!pay?.id || typeof pay.amount !== "number" || pay.status === "failed") return;
+    const g = (await q<{ name: string }>("select name from gyms where id = $1", [gymId]))[0];
+    if (!g) return;
+    const d = (sec?: number) => (sec ? day(new Date(sec * 1000)) : "");
+    const r = receiptEmail({
+      gym: g.name,
+      amountRupees: pay.amount / 100,
+      paidOn: d(pay.created_at) || day(new Date()),
+      periodFrom: d(sub?.current_start) || d(pay.created_at),
+      periodTo: d(sub?.current_end),
+      reference: String(pay.id),
+      method: METHOD[String(pay.method)] ?? "Online payment",
+      seller: { name: LEGAL.name, address: LEGAL.address, email: LEGAL.email, gstin: process.env.LEGAL_GSTIN || undefined },
+    });
+    await emailOwners(gymId, r.subject, r.text, undefined, r.html);
+  } catch (e) {
+    console.error("[billing] receipt email failed", e);
+  }
 }
 
 type Plan = { amount: number; currency: string; every: string };

@@ -1,7 +1,7 @@
 // Owner and staff password reset. Run: BASE=http://localhost:3300 node --env-file=.env.local --env-file=tests/e2e/test.env tests/e2e/part10.mjs
 import http from "node:http";
 import pg from "pg";
-import { launch, newPage, signup, BASE, PHONE, assert, uid } from "./helpers.mjs";
+import { launch, newPage, signup, BASE, PHONE, assert, uid, enterLoginCode } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -32,6 +32,7 @@ const logIn = async (email, password) => {
   await p.fill("#email", email); await p.fill("#password", password);
   await p.click("button:has-text('Log in')");
   await p.waitForTimeout(900);
+  if (p.url().includes("/gym/login/verify")) { await enterLoginCode(p, email); await p.waitForTimeout(900); }
   const url = p.url();
   await p.close();
   return url.includes("/gym/app");

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { launch, newPage, signup, makePhoto, addMember, pay, BASE, PHONE, DESK, SHOTS, assert } from "./helpers.mjs";
+import { launch, newPage, signup, makePhoto, addMember, pay, BASE, PHONE, DESK, SHOTS, assert, enterLoginCode } from "./helpers.mjs";
 
 fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await launch();
@@ -11,6 +11,7 @@ async function login(page, email, password) {
   await page.goto(BASE + "/gym/login");
   await page.fill("#email", email); await page.fill("#password", password);
   await page.click("main form button");
+  { try { await page.waitForURL("**/gym/login/verify", { timeout: 4000 }); await enterLoginCode(page, email); } catch {} }
 }
 
 const owner = await newPage(browser, DESK);

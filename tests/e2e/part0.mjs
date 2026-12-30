@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { launch, newPage, signup, BASE, PHONE, DESK, SHOTS, assert } from "./helpers.mjs";
+import { launch, newPage, signup, BASE, PHONE, DESK, SHOTS, assert, enterLoginCode } from "./helpers.mjs";
 
 fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await launch();
@@ -75,6 +75,7 @@ await d.waitForSelector("form [role=alert]");
 assert.match(await d.textContent("form [role=alert]"), /not right/);
 await d.fill("#password", acct.password);
 await d.click("button:has-text('Log in')");
+await enterLoginCode(d, acct.email);
 await d.waitForURL("**/gym/app");
 assert.ok(await d.locator("aside").isVisible());
 assert.equal(await d.locator("nav[aria-label=Main]").last().isVisible(), false, "tab bar hidden on desktop");

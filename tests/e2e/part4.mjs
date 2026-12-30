@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { launch, newPage, signup, makePhoto, addMember, BASE, PHONE, DESK, SHOTS, assert } from "./helpers.mjs";
+import { launch, newPage, signup, makePhoto, addMember, BASE, PHONE, DESK, SHOTS, assert, enterLoginCode } from "./helpers.mjs";
 
 fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await launch();
@@ -144,6 +144,7 @@ const d = await newPage(browser, DESK);
 await d.goto(BASE + "/gym/login");
 await d.fill("#email", acct.email); await d.fill("#password", acct.password);
 await d.click("main button[type=submit], main button:has-text('Log in')");
+await enterLoginCode(d, acct.email);
 await d.waitForURL("**/gym/app**");
 await d.goto(BASE + "/gym/app/trials");
 await d.screenshot({ path: `${SHOTS}/p4-trials-desktop.png` });

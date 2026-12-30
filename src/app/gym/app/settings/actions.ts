@@ -29,6 +29,16 @@ export async function saveSettings(_: SettingsState, f: FormData): Promise<Setti
   const accent = f.get("useCustom") === "on" && isHex(accentRaw) ? accentRaw.toLowerCase() : null;
   const months = f.getAll("months").map(Number).filter(isMonths).sort((a, b) => a - b);
 
+  // a price is optional per plan length; only the lengths on offer keep one
+  const prices: Record<string, number> = {};
+  for (const m of months) {
+    const raw = String(f.get(`price_${m}`) ?? "").replace(/[,\s₹]/g, "");
+    if (!raw) continue;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n <= 0 || n > 1_000_000) return { error: `Price for ${m === 1 ? "Monthly" : m === 3 ? "Quarterly" : m === 6 ? "Half-Yearly" : "Annual"} must be a whole number of rupees, like 1500.` };
+    prices[String(m)] = n;
+  }
+
   if (name.length < 2) return { error: "Enter your gym's name." };
   if (gst && !GST.test(gst)) return { error: "That GST number does not look right. It has 15 letters and digits, or leave it empty." };
   if (months.length === 0) return { error: "Offer at least one plan length." };
@@ -42,11 +52,11 @@ export async function saveSettings(_: SettingsState, f: FormData): Promise<Setti
   }
 
   await q(
-    `update gyms set name=$2, address=$3, timings=$4, gst_number=$5, plan_months=$6, theme=$7, accent=$8,
+    `update gyms set name=$2, address=$3, timings=$4, gst_number=$5, plan_months=$6, theme=$7, accent=$8, plan_prices=$11::jsonb,
        logo = coalesce($9, logo), logo_type = case when $9::bytea is null then logo_type else $10 end where id=$1`,
-    [s.gym.id, name, address, timings, gst, months, theme, accent, logo?.buf ?? null, logo?.type ?? null],
+    [s.gym.id, name, address, timings, gst, months, theme, accent, logo?.buf ?? null, logo?.type ?? null, JSON.stringify(prices)],
   );
-  await audit(s, "settings.update", { theme, months });
+  await audit(s, "settings.update", { theme, months, prices });
   revalidatePath("/gym/app", "layout");
   return { ok: true };
 }

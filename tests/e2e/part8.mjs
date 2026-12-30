@@ -6,7 +6,7 @@ import http from "node:http";
 import https from "node:https";
 import crypto from "node:crypto";
 import pg from "pg";
-import { launch, newPage, signup, makePhoto, addMember, BASE, PHONE, DESK, SHOTS, assert } from "./helpers.mjs";
+import { launch, newPage, signup, makePhoto, addMember, BASE, PHONE, DESK, SHOTS, assert, enterLoginCode } from "./helpers.mjs";
 
 const ok = (n) => console.log("PASS", n);
 const SCRATCH = process.env.SCRATCH || "C:/Users/yash/AppData/Local/Temp/claude/s/720454575313/scratchpad";
@@ -100,7 +100,7 @@ ok("log out erases the saved pages from the phone");
 
 // ================= Push =================
 const o2 = await newPage(browser, DESK);
-await o2.goto(BASE + "/gym/login"); await o2.fill("#email", acct.email); await o2.fill("#password", acct.password); await o2.click("main form button");
+await o2.goto(BASE + "/gym/login"); await o2.fill("#email", acct.email); await o2.fill("#password", acct.password); await o2.click("main form button"); await enterLoginCode(o2, acct.email);
 await o2.waitForURL("**/gym/app");
 const post = (page, body) => page.context().request.post(BASE + "/api/push/subscribe", { data: body });
 const ecdh = crypto.createECDH("prime256v1"); ecdh.generateKeys();
@@ -238,7 +238,7 @@ await o2.fill("#sname", "Desk"); await o2.fill("#semail", `d${Date.now()}@exampl
 const deskEmail = await o2.inputValue("#semail");
 await o2.click("button:has-text('Add front desk login')"); await o2.waitForSelector("main form [role=status]");
 const desk = await newPage(browser, DESK);
-await desk.goto(BASE + "/gym/login"); await desk.fill("#email", deskEmail); await desk.fill("#password", "desk-pass-123"); await desk.click("main form button");
+await desk.goto(BASE + "/gym/login"); await desk.fill("#email", deskEmail); await desk.fill("#password", "desk-pass-123"); await desk.click("main form button"); await enterLoginCode(desk, deskEmail);
 await desk.waitForURL("**/gym/app");
 assert.doesNotMatch(await desk.textContent("aside"), /Ask/);
 await desk.goto(BASE + "/gym/app/ask");

@@ -5,11 +5,11 @@ export const metadata: Metadata = {
   title: { default: "Phaseline Apps", template: "%s | Phaseline Apps" },
   description: "Management apps for gyms, by Phaseline.",
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
-  applicationName: "Phaseline Apps",
+  applicationName: "Spotter OS",
   openGraph: { type: "website", siteName: "Phaseline Apps", title: "Phaseline Apps", description: "Management apps for gyms, by Phaseline." },
   manifest: "/manifest.webmanifest",
   icons: { apple: "/gym/icon/180" },
-  appleWebApp: { capable: true, title: "Phaseline Apps", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Spotter OS", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light" };

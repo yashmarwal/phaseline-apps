@@ -1,5 +1,6 @@
 import "server-only";
 import { q } from "@/lib/db";
+import { brandPlainText } from "@/lib/mail-html";
 
 export type Attachment = { filename: string; content: string };
 
@@ -8,7 +9,7 @@ export type Attachment = { filename: string; content: string };
  * Every email is stored in email_log. With RESEND_API_KEY set it is also sent; without it, it is only logged,
  * which is how local development works. Returns true only when the provider accepted it.
  */
-export async function sendEmail(gymId: string | null, to: string, subject: string, body: string, attachments: Attachment | Attachment[] = [], keepBody = true): Promise<boolean> {
+export async function sendEmail(gymId: string | null, to: string, subject: string, body: string, attachments: Attachment | Attachment[] = [], keepBody = true, html?: string): Promise<boolean> {
   const files = Array.isArray(attachments) ? attachments : [attachments];
   // keepBody false: the log keeps who and when, not the text (password-reset links must not sit in the database)
   const row = await q<{ id: number }>("insert into email_log (gym_id, to_email, subject, body) values ($1,$2,$3,$4) returning id", [gymId, to, subject, keepBody ? body : "(text not kept)"]);
@@ -26,6 +27,7 @@ export async function sendEmail(gymId: string | null, to: string, subject: strin
         to,
         subject,
         text: body,
+        html: html ?? brandPlainText(subject, body), // every email is branded; the plain text stays for phones and filters that prefer it
         ...(files.length && { attachments: files.map((a) => ({ filename: a.filename, content: Buffer.from(a.content, "utf8").toString("base64") })) }),
       }),
       signal: AbortSignal.timeout(15000),
@@ -40,8 +42,8 @@ export async function sendEmail(gymId: string | null, to: string, subject: strin
 }
 
 /** Sends to every owner of the gym. True if at least one owner's copy was accepted. */
-export async function emailOwners(gymId: string, subject: string, body: string, attachments?: Attachment | Attachment[]): Promise<boolean> {
+export async function emailOwners(gymId: string, subject: string, body: string, attachments?: Attachment | Attachment[], html?: string): Promise<boolean> {
   const owners = await q<{ email: string }>("select email from users where gym_id = $1 and role = 'owner'", [gymId]);
-  const results = await Promise.all(owners.map((o) => sendEmail(gymId, o.email, subject, body, attachments)));
+  const results = await Promise.all(owners.map((o) => sendEmail(gymId, o.email, subject, body, attachments, true, html)));
   return results.some(Boolean);
 }

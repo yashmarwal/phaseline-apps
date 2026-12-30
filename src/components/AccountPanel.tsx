@@ -1,6 +1,7 @@
 import Icon from "./Icon";
 import LogoutForm from "./LogoutForm";
 import LegalLinks from "./LegalLinks";
+import InstallButton from "./InstallButton";
 import { initials } from "@/lib/format";
 
 /** Who is logged in, the log out button, and the legal links. Used at the bottom of the phone menu and the desktop sidebar. */
@@ -18,6 +19,7 @@ export default function AccountPanel({ name, role, stacked = false }: { name: st
         </div>
         <LogoutForm><button className={`btn btn-sm ${stacked ? "w-full" : ""}`}><Icon name="logout" size={16} />Log out</button></LogoutForm>
       </div>
+      <InstallButton className="btn btn-sm w-full" />
       <LegalLinks grid className="px-1" />
     </div>
   );

@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
+import { goFromDialog, showWithHistory } from "@/lib/dialog-history";
 
 type Hit = { key: string; href: string; title: string; hint: string };
 type Member = { id: string; name: string; number: string; phone: string };
@@ -16,7 +17,7 @@ export default function CommandPalette({ pages }: { pages: { href: string; label
   const [members, setMembers] = useState<Member[]>([]);
   const [at, setAt] = useState(0);
 
-  const open = () => { ref.current?.showModal(); input.current?.focus(); };
+  const open = () => { showWithHistory(ref.current); input.current?.focus(); };
   const close = () => ref.current?.close();
 
   useEffect(() => {
@@ -48,8 +49,7 @@ export default function CommandPalette({ pages }: { pages: { href: string; label
 
   function go(h?: Hit) {
     if (!h) return;
-    close();
-    router.push(h.href);
+    goFromDialog(ref.current, router, h.href);
   }
 
   return (

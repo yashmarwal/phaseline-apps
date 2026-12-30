@@ -40,7 +40,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           <DueBadge due={m.due_date} status={m.status} today={today} />
         </div>
         <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
-          <span data-write className="contents"><PaymentDialog member={m} planMonths={s.gym.planMonths} today={today} defaultOpen={pay === "1"} /></span>
+          <span data-write className="contents"><PaymentDialog member={m} planMonths={s.gym.planMonths} planPrices={s.gym.planPrices} today={today} defaultOpen={pay === "1"} /></span>
           <ContactButtons phone={m.phone} name={m.name} remindId={owes(m, today) ? m.id : null} />
           <Link prefetch={false} href={`/gym/app/members/${m.id}/edit`} className="btn btn-sm">Edit</Link>
         </div>

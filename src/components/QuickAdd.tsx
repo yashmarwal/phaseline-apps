@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { dialogLink, showWithHistory } from "@/lib/dialog-history";
 import Icon from "./Icon";
 
 /** Top row of the phone dock. The bar opens Spotter AI (or, without it, the quick-add sheet); the square button opens the three things done most often, one tap from any screen. */
 export default function QuickAdd({ owner, ai }: { owner: boolean; ai: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   const onAsk = usePathname().startsWith("/gym/app/ask"); // that page has its own question box
   const rows = [
     { href: "/gym/app/payments?pick=1", icon: "wallet", title: "Record payment", hint: "A member paid their fee" },
@@ -24,11 +26,11 @@ export default function QuickAdd({ owner, ai }: { owner: boolean; ai: boolean })
               <span className="truncate">Ask Spotter AI about your gym</span>
             </Link>
           ) : (
-            <button type="button" onClick={() => ref.current?.showModal()} aria-haspopup="dialog" className={bar}>
+            <button type="button" onClick={() => showWithHistory(ref.current)} aria-haspopup="dialog" className={bar}>
               <span className="truncate">Record a payment or add a member</span>
             </button>
           )}
-          <button type="button" onClick={() => ref.current?.showModal()} aria-label="Quick add" aria-haspopup="dialog"
+          <button type="button" onClick={() => showWithHistory(ref.current)} aria-label="Quick add" aria-haspopup="dialog"
             className="quick-add grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink active:scale-95">
             <Icon name="plus" size={24} />
           </button>
@@ -43,7 +45,7 @@ export default function QuickAdd({ owner, ai }: { owner: boolean; ai: boolean })
           <ul className="divide-y divide-line">
             {rows.map((r) => (
               <li key={r.href}>
-                <Link prefetch={false} href={r.href} onClick={() => ref.current?.close()} className="flex min-h-16 items-center gap-4 rounded-lg px-1">
+                <Link prefetch={false} href={r.href} onClick={(e) => dialogLink(e, ref.current, router, r.href)} className="flex min-h-16 items-center gap-4 rounded-lg px-1">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink"><Icon name={r.icon} size={20} /></span>
                   <span className="min-w-0"><span className="block font-medium">{r.title}</span><span className="muted block">{r.hint}</span></span>
                 </Link>

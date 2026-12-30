@@ -9,6 +9,7 @@ const SECRET = () => {
 
 export const SESSION_COOKIE = "pl_session";
 export const PENDING_COOKIE = "pl_pending_signup";
+export const LOGIN_PENDING_COOKIE = "pl_pending_login";
 export const SESSION_DAYS = 30;
 
 const scryptAsync = (pw: string, salt: Buffer) =>
@@ -45,6 +46,26 @@ export function readSession(token: string | undefined, now = Date.now()): { user
   try {
     const p = JSON.parse(Buffer.from(body, "base64url").toString());
     return typeof p.u === "string" && p.exp > now ? { userId: p.u, version: Number(p.v) || 1 } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The "password was right, now enter the emailed code" step. A signed, short-lived note of who is logging in, so it cannot be made up. */
+export function signPending(userId: string, now = Date.now()): string {
+  const body = Buffer.from(JSON.stringify({ u: userId, exp: now + 10 * 60_000, k: "login" })).toString("base64url");
+  return `${body}.${mac(body)}`;
+}
+
+export function readPending(token: string | undefined, now = Date.now()): string | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const good = mac(body);
+  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString());
+    return p.k === "login" && typeof p.u === "string" && p.exp > now ? p.u : null;
   } catch {
     return null;
   }

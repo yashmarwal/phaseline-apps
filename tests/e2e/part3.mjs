@@ -73,7 +73,7 @@ assert.match(overdue, /Alpha Overdue/); assert.match(overdue, /Overdue 5 days/);
 for (const n of ["Echo Paused", "Hotel Left", "Delta Later", "Bravo Soon"]) assert.doesNotMatch(overdue, new RegExp(n));
 assert.match(soon, /Bravo Soon/); assert.match(soon, /Charlie Today/); assert.match(soon, /Due today/); assert.match(soon, /Due in 2 days/);
 assert.doesNotMatch(soon, /Delta Later/);
-assert.match(bd, /Foxtrot Birthday/); assert.match(bd, /In 3 days, turning 30/); assert.doesNotMatch(bd, /Golf Past/);
+assert.match(bd, /Foxtrot Birthday/); assert.match(bd, new RegExp(`In 3 days, turning ${Number(bday.slice(0, 4)) - 1996}`)); // the age depends on whether the birthday falls in next year assert.doesNotMatch(bd, /Golf Past/);
 assert.match(tr, /Old Trial/); assert.doesNotMatch(tr, /New Trial/);
 ok("alerts lists are right: paused, left and later members stay out");
 

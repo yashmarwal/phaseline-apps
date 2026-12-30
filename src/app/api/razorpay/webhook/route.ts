@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { notifyChange, syncSubscription } from "@/lib/billing";
+import { notifyChange, notifyCharge, syncSubscription } from "@/lib/billing";
 import { webhookSignatureOk } from "@/lib/billing-logic";
 import { one, q } from "@/lib/db";
 
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
     const r = await syncSubscription(subId);
     if (eventId) await q("insert into billing_events (event_id, type, gym_id) values ($1,$2,$3) on conflict do nothing", [eventId, String(ev.event ?? ""), r?.gymId ?? null]);
     after(() => notifyChange(r));
+    if (r && eventId && ev.event === "subscription.charged") after(() => notifyCharge(r.gymId, ev)); // one receipt per charge: repeated deliveries stop at the event-id check above
     return Response.json({ ok: true, matched: !!r });
   } catch (e) {
     console.error("[razorpay webhook] failed", e);

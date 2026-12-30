@@ -165,7 +165,18 @@ create table if not exists signup_otps (
   sent_at timestamptz not null default now()
 );
 
+-- log ins waiting for the emailed 6-digit code (the password was already right). Same rules as signup_otps: only a hash is kept,
+-- it expires in 10 minutes and 5 wrong tries end it. One row per person, replaced by each new code.
+create table if not exists login_otps (
+  user_id uuid primary key references users(id) on delete cascade,
+  code_hash text not null,
+  attempts int not null default 0,
+  expires_at timestamptz not null,
+  sent_at timestamptz not null default now()
+);
+
 -- billing (Razorpay subscription). rz_status is Razorpay's own word for the state; 'none' means never subscribed.
+alter table gyms add column if not exists plan_prices jsonb not null default '{}'; -- the owner's price per plan length, e.g. {"1": 1500, "12": 12000}; the payment form starts from it and can be edited
 alter table gyms add column if not exists rz_subscription_id text unique;
 alter table gyms add column if not exists rz_status text not null default 'none';
 alter table gyms add column if not exists rz_current_end timestamptz;   -- end of the period already paid for
@@ -207,7 +218,7 @@ alter table members add column if not exists keep_until date;
 do $$
 declare t text;
 begin
-  foreach t in array array['gyms','users','members','payments','trials','expenses','audit_log','email_log','push_subscriptions','rate_limits','job_runs','password_resets','signup_otps','billing_events','spotter_questions']
+  foreach t in array array['gyms','users','members','payments','trials','expenses','audit_log','email_log','push_subscriptions','rate_limits','job_runs','password_resets','signup_otps','login_otps','billing_events','spotter_questions']
   loop
     execute format('alter table %I enable row level security', t);
   end loop;

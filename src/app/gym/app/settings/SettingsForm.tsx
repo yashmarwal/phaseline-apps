@@ -5,13 +5,14 @@ import { PRESETS, themeCss } from "@/lib/theme";
 import { keepOnError } from "@/lib/keep-form";
 import { saveSettings } from "./actions";
 
-type G = { name: string; address: string | null; timings: string | null; gst_number: string | null; plan_months: number[]; theme: string; accent: string | null; member_prefix: string; slug: string; has_logo: boolean };
+type G = { name: string; address: string | null; timings: string | null; gst_number: string | null; plan_months: number[]; plan_prices: Record<string, number>; theme: string; accent: string | null; member_prefix: string; slug: string; has_logo: boolean };
 const LABEL: Record<number, string> = { 1: "Monthly (1 month)", 3: "Quarterly (3 months)", 6: "Half-Yearly (6 months)", 12: "Annual (12 months)" };
 
 export default function SettingsForm({ g }: { g: G }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   const [theme, setTheme] = useState(g.theme);
   const [custom, setCustom] = useState(!!g.accent);
+  const [offered, setOffered] = useState<number[]>(g.plan_months);
   const [accent, setAccent] = useState(g.accent ?? PRESETS.find((p) => p.id === g.theme)?.accent ?? "#f26a1b");
 
   // live preview: a second style tag that overrides the saved theme until the page is left or saved (the saved one is in the app layout body, so this goes after it)
@@ -40,11 +41,18 @@ export default function SettingsForm({ g }: { g: G }) {
       </section>
 
       <section>
-        <h2 className="mb-1 text-lg font-semibold">Plan lengths you offer</h2>
-        <p className="muted mb-3">There is no price list. You type the amount each time you record a payment.</p>
+        <h2 className="mb-1 text-lg font-semibold">Plans and prices</h2>
+        <p className="muted mb-3">Tick the plan lengths you offer and set a price for each. When you record a payment the amount starts from this price, and you can still change it for that member.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {[1, 3, 6, 12].map((m) => (
-            <label key={m} className="card flex min-h-12 items-center gap-3 px-4"><input type="checkbox" name="months" value={m} defaultChecked={g.plan_months.includes(m)} className="size-5" />{LABEL[m]}</label>
+            <div key={m} className="card flex min-h-12 items-center gap-3 px-4 py-2">
+              <label className="flex flex-1 items-center gap-3"><input type="checkbox" name="months" value={m} checked={offered.includes(m)} onChange={(e) => setOffered(e.target.checked ? [...offered, m] : offered.filter((x) => x !== m))} className="size-5" />{LABEL[m]}</label>
+              {offered.includes(m) && (
+                <label className="flex items-center gap-1.5 text-sm text-mute"><span aria-hidden="true">₹</span>
+                  <input name={`price_${m}`} inputMode="numeric" defaultValue={g.plan_prices[String(m)] ?? ""} placeholder="Price" autoComplete="off" aria-label={`Price for ${LABEL[m]}`} className="input w-24 !min-h-10 text-right" />
+                </label>
+              )}
+            </div>
           ))}
         </div>
       </section>
