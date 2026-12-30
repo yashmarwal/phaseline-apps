@@ -7,13 +7,14 @@ const Arrow = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
 
-type App = { name: string; blurb: string; price?: string; status: "Live" | "Coming soon" | "Link not set"; href?: string; visual: React.ReactNode; cta: string };
+type App = { name: string; blurb: string; price?: string; per?: string; status: "Live" | "Coming soon" | "Link not set"; href?: string; visual: React.ReactNode; cta: string };
 
 const apps: App[] = [
   {
     name: "Spotter OS",
     blurb: "Gym management: members, fee due dates, payments and free-trial requests.",
     price: "₹999 a month",
+    per: "per gym",
     status: "Live",
     href: "/gym",
     cta: "Open Spotter OS",
@@ -22,7 +23,8 @@ const apps: App[] = [
   {
     name: "Campus Core",
     blurb: "School management: student records, fee collection and receipts for schools and pre-schools.",
-    price: "₹5,999 a school each month",
+    price: "₹5,999 a month",
+    per: "per school",
     status: "Coming soon",
     cta: "",
     visual: <span className="hub-tile"><Mark letters="CC" className="hub-tile-mark hub-logo-cc" /></span>,
@@ -54,15 +56,13 @@ export default function Hub() {
               <>
                 <span className="hub-visual">{a.visual}</span>
                 <span className="hub-body">
-                  <span className="hub-top">
-                    <span className="hub-name">{a.name}</span>
-                    <span className={`hub-chip ${a.status === "Live" ? "hub-chip-live" : ""}`}>{a.status}</span>
-                  </span>
+                  <span className="hub-name">{a.name}</span>
                   <span className="hub-blurb">{a.blurb}</span>
-                  <span className="hub-foot">
-                    <span className="hub-price">{a.price ?? ""}</span>
-                    {a.href && <span className="hub-go" aria-hidden="true"><Arrow /></span>}
-                  </span>
+                </span>
+                <span className="hub-foot">
+                  <span className="hub-price">{a.price}{a.per && <small>{a.per}</small>}</span>
+                  <span className={`hub-chip ${a.status === "Live" ? "hub-chip-live" : ""}`}>{a.status}</span>
+                  <span className="hub-go-slot">{a.href && <span className="hub-go" aria-hidden="true"><Arrow /></span>}</span>
                 </span>
               </>
             );
