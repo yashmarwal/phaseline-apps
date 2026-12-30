@@ -424,7 +424,9 @@ html:has(.lp) { scroll-padding-top: calc(76px + 16px); scroll-behavior: smooth; 
 .hub-kicker { margin: 0 0 8px; font-weight: 700; color: var(--gold-deep); }
 .hub-head h1 { margin: 0; font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem); line-height: 1.1; color: var(--ink); font-weight: 700; letter-spacing: -0.01em; }
 .hub-head p:last-child { margin: 14px 0 0; max-width: 40rem; color: var(--soft); font-size: 1.0625rem; }
-.hub-list { display: grid; gap: 16px; }
+.hub-list { display: grid; grid-auto-rows: 1fr; gap: 16px; }   /* every card as tall as the tallest, so the three line up */
+.hub-list > li { display: flex; }
+.hub-list > li > .hub-card { flex: 1; }
 .hub-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(31, 42, 58, 0.06), 0 8px 24px -12px rgba(31, 42, 58, 0.14); transition: translate 160ms var(--ease), box-shadow 160ms var(--ease); }
 a.hub-card:hover { translate: 0 -2px; box-shadow: 0 2px 4px rgba(31, 42, 58, 0.08), 0 14px 30px -12px rgba(31, 42, 58, 0.22); }
 a.hub-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
