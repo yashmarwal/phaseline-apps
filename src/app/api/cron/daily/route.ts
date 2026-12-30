@@ -24,7 +24,7 @@ function authorised(req: Request): boolean {
 }
 
 /**
- * The daily job. Vercel Cron calls it every 5 minutes from 21:00 IST for about 90 minutes (vercel.json). Everything inside is safe to repeat:
+ * The daily job. Vercel Cron calls it at 21:00 IST, and on the Pro plan every 5 minutes for about 90 minutes (see README, Going live). Everything inside is safe to repeat:
  * a gym that finished today gets a "cron-day" marker and later calls skip it, so each call carries on where the last one stopped. One call
  * works on a few gyms at a time and stops starting new gyms before the platform limit, so a run is not cut off in the middle of a gym.
  * The log clean-up, the weekly training mail and the billing resync run in the call that finishes the last gym.
