@@ -10,7 +10,7 @@ const noop = () => () => {};
 const useInstalled = () => useSyncExternalStore(noop, () => matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true, () => false);
 
 /**
- * UPI apps (PhonePe and others) cannot be opened from inside the installed app's window, so the payment fails there.
+ * UPI apps cannot be opened from inside the installed app's window, so the payment fails there.
  * Inside the installed app we offer the same Billing page in the phone's browser, where it works. On Android the link
  * asks Chrome to open it (it is already signed in there); elsewhere it is a plain link.
  */
@@ -23,9 +23,9 @@ export function BrowserHandoff() {
     : `https://${page}`;
   return (
     <div className="space-y-2">
-      <p className="muted">UPI apps like PhonePe cannot open from inside the installed app. Do the payment in your browser, then come back here and refresh this page.</p>
+      <p className="muted">For the smoothest payment, continue in your browser. When it is done, come back here and refresh this page.</p>
       <a className="btn btn-primary" href={href}>Continue in browser</a>
-      <p className="muted text-sm">If you would rather pay here, use a card or type your UPI ID.</p>
+      <p className="muted text-sm">Or pay here with a card or a UPI ID.</p>
     </div>
   );
 }
