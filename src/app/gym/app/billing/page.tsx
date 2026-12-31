@@ -7,7 +7,7 @@ import { one } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { billingOn } from "@/lib/razorpay";
 import { requireSession } from "@/lib/session";
-import { CancelButton, SubscribeButton } from "./BillingButtons";
+import { BrowserHandoff, CancelButton, SubscribeButton } from "./BillingButtons";
 
 export const metadata = { title: "Billing" };
 
@@ -88,6 +88,7 @@ export default async function Billing() {
           <p className="text-lg font-semibold">Gym management, all features</p>
           <p className="text-2xl font-semibold tabular-nums">{price ?? "Price shown at payment"}</p>
           <p className="muted">You set up autopay once: approve the first payment now with a card or UPI AutoPay. After that it is charged automatically every {plan?.every ?? "month"}, and you are told before each charge. Cancel any time and the gym keeps working until the end of the month you paid for.</p>
+          <BrowserHandoff />
           <SubscribeButton label={b.status === "none" ? "Subscribe" : "Subscribe again"} gym={s.gym.name} email={s.user.email} name={s.user.name} />
         </section>
       )}
