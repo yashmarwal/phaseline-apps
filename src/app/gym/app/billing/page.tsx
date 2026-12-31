@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { planInfo } from "@/lib/billing";
+import { after } from "next/server";
+import { notifyChange, planInfo, syncSubscription } from "@/lib/billing";
 import { canSubscribe } from "@/lib/billing-logic";
 import { one } from "@/lib/db";
 import { inr } from "@/lib/format";
@@ -18,7 +19,19 @@ export default async function Billing() {
   if (!billingOn()) redirect("/gym/app");
   const owner = s.user.role === "owner";
   const b = s.gym.billing;
-  const g = await one<{ rz_short_url: string | null; rz_paid_count: number }>("select rz_short_url, rz_paid_count from gyms where id = $1", [s.gym.id]);
+  const g = await one<{ rz_short_url: string | null; rz_paid_count: number; rz_subscription_id: string | null; stale: boolean }>(
+    "select rz_short_url, rz_paid_count, rz_subscription_id, (rz_synced_at is null or rz_synced_at < now() - interval '30 seconds') stale from gyms where id = $1", [s.gym.id]);
+
+  // Cancelled or changed on Razorpay's side (its dashboard sends no message for some changes)? Ask Razorpay, and reload if the answer differs.
+  let changed = false;
+  if (owner && g?.rz_subscription_id && g.stale && ["active", "pending", "authenticated", "created"].includes(b.status)) {
+    try {
+      const r = await syncSubscription(g.rz_subscription_id);
+      after(() => notifyChange(r));
+      changed = !!r && (r.status !== b.status || r.ending !== b.ending || r.end?.getTime() !== b.end?.getTime());
+    } catch (e) { console.error("[billing] page check failed", e); }
+  }
+  if (changed) redirect("/gym/app/billing");
   const plan = owner ? await planInfo() : null;
   const price = plan ? `${inr(plan.amount)} a ${plan.every}` : null;
   const running = (b.status === "active" && !b.ending) || b.status === "pending";

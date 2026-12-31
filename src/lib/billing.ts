@@ -16,10 +16,12 @@ export type SyncResult = { gymId: string; prev: string; prevEnding: boolean; sta
 export async function syncSubscription(subId: string): Promise<SyncResult | null> {
   const asked = new Date();
   const sub = await rz<RzSub>("GET", `/subscriptions/${encodeURIComponent(subId)}`);
-  const ending = sub.status === "active" && sub.has_scheduled_changes === true; // cancelled at period end: still "active" until then
+  // Cancelled at period end: Razorpay keeps saying "active" until then and its docs do not name a field that shows the cancel is waiting.
+  // has_scheduled_changes is used when it is there. Otherwise "ending" is sticky: a cancel cannot be undone, so once we know, it stays until the status changes.
+  const ending = sub.status === "active" && sub.has_scheduled_changes === true;
   const r = await q<{ id: string; prev: string; prev_ending: boolean }>(
     `with old as (select id, rz_status prev, rz_ending prev_ending from gyms where rz_subscription_id = $1 for update)
-     update gyms g set rz_status = $2, rz_ending = $7, rz_current_end = case when $3::bigint is null then null else to_timestamp($3::bigint) end,
+     update gyms g set rz_status = $2, rz_ending = ($7 or (old.prev_ending and $2 = 'active')), rz_current_end = case when $3::bigint is null then null else to_timestamp($3::bigint) end,
        rz_short_url = $4, rz_paid_count = $5, rz_synced_at = $6
      from old where g.id = old.id and (g.rz_synced_at is null or g.rz_synced_at <= $6)
      returning g.id, old.prev, old.prev_ending`,
@@ -30,7 +32,7 @@ export async function syncSubscription(subId: string): Promise<SyncResult | null
     if (sub.status === "active" || sub.status === "authenticated") console.error("[billing] UNMATCHED live subscription", subId, sub.status, JSON.stringify(sub.notes ?? {}));
     return null;
   }
-  return { gymId: r[0].id, prev: r[0].prev, prevEnding: r[0].prev_ending, status: sub.status, ending, end: sub.current_end ? new Date(sub.current_end * 1000) : null };
+  return { gymId: r[0].id, prev: r[0].prev, prevEnding: r[0].prev_ending, status: sub.status, ending: ending || (r[0].prev_ending && sub.status === "active"), end: sub.current_end ? new Date(sub.current_end * 1000) : null };
 }
 
 const day = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" }).format(d) : "");

@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { audit } from "@/lib/audit";
 import { beginSubscription, notifyChange, syncSubscription } from "@/lib/billing";
 import { checkoutSignatureOk } from "@/lib/billing-logic";
-import { one } from "@/lib/db";
+import { one, q } from "@/lib/db";
 import { allow } from "@/lib/ratelimit";
 import { billingOn, rz } from "@/lib/razorpay";
 import { requireOwner } from "@/lib/session";
@@ -59,8 +59,14 @@ export async function cancelSubscription(): Promise<BillingState> {
   if (!g?.rz_subscription_id || !["active", "pending", "authenticated"].includes(g.rz_status)) return { error: "There is no running subscription to cancel." };
   try {
     await rz("POST", `/subscriptions/${encodeURIComponent(g.rz_subscription_id)}/cancel`, { cancel_at_cycle_end: 1 });
-    const r = await syncSubscription(g.rz_subscription_id);
-    after(() => notifyChange(r));
+    let r = await syncSubscription(g.rz_subscription_id);
+    // Razorpay accepted the cancel but may still show a plain "active" until the period ends, so we record that it is ending (syncSubscription keeps it)
+    if (r && r.status === "active" && !r.ending) {
+      await q("update gyms set rz_ending = true where id = $1 and rz_subscription_id = $2", [s.gym.id, g.rz_subscription_id]);
+      r = { ...r, ending: true };
+    }
+    const done = r;
+    after(() => notifyChange(done));
     await audit(s, "billing.cancel", {});
   } catch (e) {
     console.error("[billing] cancel failed", e);

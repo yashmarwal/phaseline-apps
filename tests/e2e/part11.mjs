@@ -33,7 +33,7 @@ const mock = http.createServer((req, res) => {
       if (action === "pay") Object.assign(s, { status: "active", current_end: end, paid_count: s.paid_count + 1 });
       if (action === "fail") s.status = "pending";
       if (action === "halt") s.status = "halted";
-      if (action === "expire") { s.current_end = Math.floor(Date.now() / 1000) - 10 * 86400; s.status = s.has_scheduled_changes ? "cancelled" : "halted"; s.has_scheduled_changes = false; }
+      if (action === "expire") { s.current_end = Math.floor(Date.now() / 1000) - 10 * 86400; s.status = s.cancel_pending ? "cancelled" : "halted"; s.cancel_pending = false; }
       if (action === "authenticate") s.status = "authenticated";
       return send(200, s);
     }
@@ -50,7 +50,7 @@ const mock = http.createServer((req, res) => {
     const m = u.pathname.match(/^\/v1\/subscriptions\/(sub_\d+)(\/cancel)?$/);
     if (m && subs.has(m[1])) {
       const s = subs.get(m[1]);
-      if (m[2]) { assert.equal(JSON.parse(b).cancel_at_cycle_end, 1); s.has_scheduled_changes = true; } // like the real thing: still "active" until the period ends
+      if (m[2]) { assert.equal(JSON.parse(b).cancel_at_cycle_end, 1); s.cancel_pending = true; } // still "active" until the period ends; Razorpay's docs show no field for a waiting cancel, so the stub shows none
       return send(200, s);
     }
     send(404, { error: { description: "not found" } });
@@ -195,7 +195,18 @@ try {
   assert.equal(await p.locator("button:has-text('Subscribe')").count(), 0, "cannot subscribe again while the paid period runs");
   const mails = (await db.query("select subject from email_log where to_email = $1", [a.email])).rows.map((r) => r.subject);
   assert.ok(mails.includes("Your subscription is active") && mails.includes("Your subscription is cancelled") && mails.includes("We could not take your subscription payment"), "owner was emailed: " + mails.join(" | "));
-  ok("cancel (Razorpay keeps it 'active' but flags it ending) keeps the gym working until the paid period ends, no double subscribe, owner is emailed at each change");
+  ok("cancel (Razorpay keeps it 'active' and shows no flag) keeps the gym working until the paid period ends, no double subscribe, owner is emailed at each change");
+
+  // 8a. Razorpay's own dashboard ends the subscription and tells us nothing: opening Billing asks Razorpay and catches up
+  await ctl(`/${sub1}/expire`);
+  await db.query("update gyms set rz_synced_at = now() - interval '5 minutes' where id = (select gym_id from users where email = $1)", [a.email]);
+  await p.goto(B + "/gym/app/billing");
+  assert.equal((await gymRow(a.email)).rz_status, "cancelled", "the Billing page asked Razorpay and saw the change");
+  await ctl(`/${sub1}/pay`);
+  await webhook(evt("subscription.charged", sub1));
+  assert.equal((await gymRow(a.email)).rz_status, "active");
+  await fetch(`http://localhost:${MOCK}/v1/subscriptions/${sub1}/cancel`, { method: "POST", headers: { authorization: "Basic " + Buffer.from(`${KEY}:${SECRET}`).toString("base64") }, body: JSON.stringify({ cancel_at_cycle_end: 1 }) }); // the next step needs a waiting cancel again
+  ok("a change made on Razorpay's side with no webhook shows up when Billing is opened");
 
   // 8b. a successful charge sends one branded receipt; a repeated delivery of the same event sends none
   const rid = `evt_${uid()}`, nowSec = Math.floor(Date.now() / 1000);
