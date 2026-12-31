@@ -60,7 +60,7 @@ export default async function AppShell({ session: s, children }: { session: Sess
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-card p-4 lg:flex">
         <Brand s={s} />
         <SideNav items={items} />
-        <div className="mt-auto"><AccountPanel stacked name={s.user.name} role={s.user.role} /></div>
+        <div className="mt-auto"><AccountPanel stacked name={s.user.name} role={s.user.role} installable={s.gym.billing.access} /></div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -69,7 +69,7 @@ export default async function AppShell({ session: s, children }: { session: Sess
           <div className="hidden flex-1 lg:block" />
           <CommandPalette pages={items.map(({ href, label, icon }) => ({ href, label, icon }))} />
           <Calculator />
-          <SideMenu items={items.filter((i) => !i.tab).map(({ href, label, icon }) => ({ href, label, icon }))} trials={badges.trials} overdue={badges.overdue} name={s.user.name} role={s.user.role} />
+          <SideMenu items={items.filter((i) => !i.tab).map(({ href, label, icon }) => ({ href, label, icon }))} trials={badges.trials} overdue={badges.overdue} name={s.user.name} role={s.user.role} installable={s.gym.billing.access} />
         </header>
         <main id="main" data-view-only={viewOnly || undefined} tabIndex={-1} className="mx-auto w-full max-w-6xl outline-none flex-1 px-4 py-5 pb-40 lg:px-8 lg:py-8 lg:pb-10"><BillingNote s={s} />{children}</main>
       </div>

@@ -9,7 +9,7 @@ import AccountPanel from "./AccountPanel";
 type Item = { href: string; label: string; icon: string };
 
 /** Phone only: the menu button in the header opens every screen that is not in the bottom dock, sliding in from the side. */
-export default function SideMenu({ items, trials, overdue, name, role }: { items: Item[]; trials: number; overdue: boolean; name: string; role: string }) {
+export default function SideMenu({ items, trials, overdue, name, role, installable }: { items: Item[]; trials: number; overdue: boolean; name: string; role: string; installable: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const flag = (href: string) => (href.endsWith("/trials") && trials ? `${trials} new` : href.endsWith("/alerts") && overdue ? "Overdue fees" : null);
@@ -40,7 +40,7 @@ export default function SideMenu({ items, trials, overdue, name, role }: { items
             </ul>
           </nav>
           <div className="border-t border-line pt-3">
-            <AccountPanel name={name} role={role} />
+            <AccountPanel name={name} role={role} installable={installable} />
           </div>
         </div>
       </dialog>

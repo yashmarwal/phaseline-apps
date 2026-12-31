@@ -41,8 +41,7 @@ let mf = await (await fetch(`${BASE}/manifest.webmanifest`, { headers: auth })).
 assert.equal(mf.name, acct.gym); assert.equal(mf.start_url, "/gym/app"); assert.equal(mf.display, "standalone");
 assert.ok(mf.icons.some((i) => i.sizes === "512x512" && i.purpose === "maskable"));
 assert.match(mf.theme_color, /^#[0-9a-f]{6}$/i);
-mf = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
-assert.equal(mf.name, "Spotter OS");
+assert.equal((await fetch(`${BASE}/manifest.webmanifest`)).status, 404, "logged out: nothing to install");
 const icon = Buffer.from(await (await fetch(`${BASE}/gym/icon/192`, { headers: auth })).arrayBuffer());
 assert.equal(icon.subarray(1, 4).toString(), "PNG");
 assert.equal(icon.readUInt32BE(16), 192); assert.equal(icon.readUInt32BE(20), 192);

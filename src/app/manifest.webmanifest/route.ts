@@ -1,13 +1,17 @@
 import { getSession } from "@/lib/session";
-import { PRESETS, themeColor } from "@/lib/theme";
+import { themeColor } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
 
-/** The home screen name is the gym's when the browser sends the login cookie, and Spotter OS otherwise. The icon is always the Spotter OS mark. */
+/**
+ * The app can only be installed by a gym that may use it: logged in and (when billing is on) paid. Without a manifest the browser offers no install,
+ * and nobody ends up with a home screen app that cannot pay. The home screen name is the gym's, the icon is always the Spotter OS mark.
+ */
 export async function GET() {
   const s = await getSession();
-  const name = s?.gym.name ?? "Spotter OS";
-  const color = s ? themeColor(s.gym.theme, s.gym.accent) : PRESETS[0].accent;
+  if (!s || !s.gym.billing.access) return new Response("Not installable yet", { status: 404, headers: { "cache-control": "private, no-store" } });
+  const name = s.gym.name;
+  const color = themeColor(s.gym.theme, s.gym.accent);
   const icons = [192, 512].flatMap((n) => [
     { src: `/gym/icon/${n}`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" },
     { src: `/gym/icon/${n}?maskable=1`, sizes: `${n}x${n}`, type: "image/png", purpose: "maskable" },

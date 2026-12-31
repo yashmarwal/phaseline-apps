@@ -20,9 +20,7 @@ for (const u of ["/gym/icon/192", "/gym/icon/512", "/gym/icon/512?maskable=1", "
   assert.ok((await r.arrayBuffer()).byteLength > 500, u + " is not empty");
 }
 assert.equal((await fetch(BASE + "/gym/icon/100")).status, 404);
-const mf = await (await fetch(BASE + "/manifest.webmanifest")).json();
-assert.equal(mf.name, "Spotter OS");
-assert.ok(mf.icons.every((i) => i.src.startsWith("/gym/icon/")));
+assert.equal((await fetch(BASE + "/manifest.webmanifest")).status, 404, "logged out: the app cannot be installed yet");
 const home = await (await fetch(BASE + "/gym")).text();
 assert.match(home, /rel="icon"/); assert.match(home, /rel="apple-touch-icon"/);
 assert.ok((await fetch(BASE + "/brand/spotter-os-mark-white.png")).ok, "email logo is served");

@@ -96,6 +96,7 @@ async function stubCheckout(p, { pay = true } = {}) {
 }
 const gymRow = async (email) => (await db.query("select g.* from gyms g join users u on u.gym_id = g.id where u.email = $1", [email])).rows[0];
 const webhook = (body, { secret = WH, id = `evt_${uid()}` } = {}) => { const raw = JSON.stringify(body); return fetch(B + "/api/razorpay/webhook", { method: "POST", headers: { "x-razorpay-signature": hmac(secret, raw), "x-razorpay-event-id": id }, body: raw }); };
+const manifestStatus = async (pg) => (await fetch(B + "/manifest.webmanifest", { headers: { cookie: (await pg.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") } })).status;
 const evt = (type, subId) => ({ event: type, payload: { subscription: { entity: { id: subId } } } });
 
 try {
@@ -109,6 +110,10 @@ try {
     assert.ok(p.url().endsWith("/gym/app/billing"), `${path} is held at billing`);
   }
   ok("new gym is held at the billing page with the price from the plan, every other screen redirects");
+  assert.equal(await manifestStatus(p), 404, "an unpaid gym cannot install the app");
+  await p.click("button[aria-label^=Menu]");
+  assert.equal(await p.locator("dialog.side[open] button:has-text('Install app')").count(), 0, "no Install app button before paying");
+  await p.keyboard.press("Escape");
 
   // 2. data can always be downloaded
   const ex = await p.request.get(B + "/gym/app/export/members");
@@ -122,6 +127,7 @@ try {
   await Promise.all([btn.dblclick(), new Promise((r) => setTimeout(r, 50))]).catch(() => {});
   await p.waitForSelector("text=Active", { timeout: 15000 }).catch(async (e) => { console.log("PAGE:", (await p.locator("main").innerText()).slice(0, 400), "ERRORS:", p.errors, "CALLS:", calls.slice(-8)); throw e; });
   assert.equal(created, 1, "a double click created one Razorpay subscription");
+  assert.equal(await manifestStatus(p), 200, "once paid the app can be installed");
   assert.equal(await p.evaluate(() => window.__opened), 1, "Checkout opened once");
   const g1 = await gymRow(a.email);
   assert.equal(g1.rz_status, "active"); assert.ok(g1.rz_current_end > new Date());
